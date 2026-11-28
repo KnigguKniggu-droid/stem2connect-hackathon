@@ -1,0 +1,104 @@
+{
+  "query_id": "demo-mxfp4-hardware-01",
+  "hypothesis": "Sub-byte microscaling formats (MXFP4) preserve LLM reasoning accuracy while cutting Tensor Core energy by >40%.",
+  "domain": "Computer Architecture & AI Systems",
+  "stats": {
+    "papers_analyzed": 9,
+    "institutes_queried": [
+      "arXiv",
+      "OpenAlex",
+      "Semantic Scholar",
+      "CORE",
+      "NIH/PMC"
+    ],
+    "contradictions_found": 2,
+    "figures_audited": 14,
+    "anomalous_figures_flagged": 3
+  },
+  "papers": [
+    {
+      "paper_id": "arXiv:2406.11430",
+      "title": "Microscaling Data Formats for Deep Learning",
+      "sources": [
+        "arXiv",
+        "OpenAlex"
+      ],
+      "year": 2024,
+      "setup": {
+        "hardware": "NVIDIA H100 / Simulated Tensor Core",
+        "precision": "MXFP4 (E2M1) + 8-bit shared scale",
+        "dataset_or_workload": "LLaMA-2 7B/13B on WikiText2 & MMLU"
+      },
+      "figures": [
+        {
+          "figure_id": "fig_1",
+          "image_url": "/static/figures/arxiv_2406_11430_p6_fig3.png",
+          "caption": "Figure 3: Perplexity degradation across block sizes (k=16 vs k=32) with activation outliers.",
+          "tm_audit": {
+            "predicted_class": "High-Variance / Noisy Error Bars",
+            "confidence": 0.91,
+            "is_anomalous": true
+          }
+        }
+      ]
+    }
+  ],
+  "synthesis_matrix": [
+    {
+      "dimension": "Activation Outlier Sensitivity in 4-Bit Microscaling",
+      "status": "CONTRADICTION",
+      "consensus_summary": "Studies conflict on whether standard MXFP4 block scaling (k=32) maintains accuracy without offline Hadamard rotations.",
+      "confounding_factor": "Supporting benchmarks evaluated on pre-smoothed weights, whereas failing benchmarks tested raw unrotated activations with channel outliers >6.0 sigma.",
+      "visual_audit_note": "Teachable Machine flagged Figure 3 (91% High-Variance) showing perplexity spikes when block size exceeds k=16.",
+      "evidence": [
+        {
+          "paper_id": "arXiv:2406.11430",
+          "source_badge": "arXiv + OpenAlex",
+          "stance": "SUPPORTS",
+          "quote": "With fine-grained block size k=32, MXFP4 achieves within 0.4% of FP16 baseline accuracy on standard language benchmarks.",
+          "page": 5,
+          "verified": false
+        },
+        {
+          "paper_id": "OpenAlex:W4398210442",
+          "source_badge": "OpenAlex",
+          "stance": "REFUTES",
+          "quote": "Without online Hadamard incoherence processing, unclipped activation outliers saturate the shared E8M0 exponent, causing a 14.2% drop on multi-step reasoning.",
+          "page": 8,
+          "verified": false
+        }
+      ]
+    }
+  ],
+  "premortem_risks": [
+    {
+      "risk_id": "RISK_01",
+      "severity": "HIGH",
+      "title": "Unclipped Channel Outliers Saturating Shared Block Exponent",
+      "description": "3 of 9 papers report severe accuracy collapse in MXFP4 when a single outlier channel dominates the 32-element shared exponent.",
+      "mitigation": "Apply block-wise Hadamard rotation or percentile clipping (99.9%) prior to MXFP4 quantization.",
+      "enabled_by_default": true
+    },
+    {
+      "risk_id": "RISK_02",
+      "severity": "MEDIUM",
+      "title": "Uncontrolled KV-Cache Precision Confounder",
+      "description": "Isolating weight quantization while leaving KV-cache precision unpinned invalidates memory-bandwidth energy comparisons.",
+      "mitigation": "Pin KV-cache to FP16 as a fixed control baseline before sweeping MXFP4 weight block sizes.",
+      "enabled_by_default": true
+    }
+  ],
+  "starter_code": {
+    "language": "python",
+    "filename": "verify_mxfp4_hypothesis.py",
+    "base_code": "import torch\n\ndef run_mxfp4_experiment(weights, activations):\n    # Baseline tensor core quantization simulation\n    return torch.matmul(activations, weights.T)\n",
+    "risk_patches": {
+      "RISK_01": "    # [MITIGATION RISK_01] Clip 99.9th percentile outliers before shared exponent scaling\n    clip_val = torch.quantile(activations.abs(), 0.999)\n    activations = torch.clamp(activations, -clip_val, clip_val)\n",
+      "RISK_02": "    # [MITIGATION RISK_02] Enforce FP16 KV-Cache control invariant\n    assert activations.dtype == torch.float16, 'KV-Cache control must remain FP16'\n"
+    }
+  },
+  "mode": "mock",
+  "warnings": [
+    "Blueprint schema example. Its papers, counts, quotes, and visual findings are illustrative."
+  ]
+}

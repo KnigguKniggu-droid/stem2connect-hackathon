@@ -1,0 +1,38 @@
+/* Story type moves: type-rise (William's own earlier work, settle 'calm') and the I7-B9 statement (William's own earlier work).
+   Template CSS re-dressed in the page's tokens (workbench.css :root) and scoped under .st-rise / .st-statement:
+   no :root, html, body or @font-face here; the face is IBM Plex Sans Variable at 600, -0.03em (STORY.md "Type").
+   No fills behind text anywhere (no highlighter). */
+
+/* ---------- type-rise: a section head whose letters rise out of a stretch, played by the scroll ---------- */
+.st-rise { position: relative; }
+.st-rise .st-rise-h { margin: 0; max-width: 12ch; font-family: var(--font); font-size: var(--st-head, clamp(2.25rem, 5.2vw, 4.5rem));
+  font-weight: 600; line-height: 1.02; letter-spacing: -0.03em; color: var(--ink); text-wrap: balance; }
+.st-rise .st-rise-lede { margin: 28px 0 0; max-width: 34ch; font-size: var(--st-text-l, 1.25rem); line-height: 1.45; color: var(--ink-2); }
+
+/* the split (type-rise.css, scoped) */
+.st-rise .rise-word { display: inline-block; white-space: nowrap; }
+.st-rise .rise-char { display: inline-block; transform-origin: 50% 0; will-change: transform, opacity; }
+.st-rise.rise-split [data-rise="heading"] .rise-char, .st-rise.rise-split [data-rise="text"] .rise-line { opacity: 0; }
+.st-rise .rise-mask { display: block; clip-path: inset(0 -.15em -.2em); }
+.st-rise .rise-line { display: block; will-change: transform, opacity; }
+.st-rise .rise-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0;
+  visibility: visible; }   /* the root goes visibility: hidden while the letters are out; the reader copy stays */
+
+/* ---------- I7-B9: the statement inks in word by word under the scroll ---------- */
+/* White space above and below so it can start pale low on the screen and reach the middle. */
+/* top: short, the hero's pull-back ends over it (hero.css --st-tail); the statement starts low and pale while the field leaves */
+.st-statement.st-section { padding-block: clamp(56px, 8vh, 96px) clamp(160px, 40vh, 420px); }
+.st-statement .st-statement-p {
+  --ink-from: var(--mute);
+  --ink-to: var(--ink);     /* the replica's #000, as the page's ink (no true black) */
+  margin: 0 0 0 calc(100% * 2 / 12); max-width: 20.5em;
+  font-family: var(--font); font-size: clamp(1.75rem, 2.78vw, 3.375rem); font-weight: 600; line-height: 1.08; letter-spacing: -0.03em;
+  color: var(--ink-to); text-wrap: pretty;
+}
+.st-statement .st-statement-p.is-inking .w { color: var(--ink-from); }
+@media (max-width: 1100px) { .st-statement .st-statement-p { margin-left: calc(100% / 12); } }
+@media (max-width: 767px) {
+  .st-statement.st-section { padding-block: clamp(48px, 7vh, 80px) clamp(140px, 34vh, 280px); }
+  .st-statement .st-statement-p { margin-left: 0; font-size: 1.75rem; line-height: 1.1; letter-spacing: -0.025em; }
+}
+@media (prefers-reduced-motion: reduce) { .st-statement .st-statement-p .w { color: var(--ink-to); } }

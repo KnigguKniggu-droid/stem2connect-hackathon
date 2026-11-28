@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+.pytest_cache/
+.venv/
+/.claude/
+/.ecc/
+node_modules/
+.next/
+*.tsbuildinfo
+backend/runtime/
+backend/static/figures/
+backend/finetune/artifacts/
+frontend/public/tm-model/.training/
+*.log

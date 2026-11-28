@@ -1,0 +1,20 @@
+[
+  {
+    "id": "long-context",
+    "title": "Reading long context",
+    "hypothesis": "A model that retrieves one item at 128K tokens can reliably perform every long-context task at 128K.",
+    "description": "Compare one-item retrieval with a broader task suite and the position of relevant evidence."
+  },
+  {
+    "id": "quantization",
+    "title": "Low-bit inference",
+    "hypothesis": "A fixed low-bit quantization format works equally well for all elements of the KV cache.",
+    "description": "Compare key and value quantization choices and test synthetic sensitivity to outliers."
+  },
+  {
+    "id": "maize-irrigation",
+    "title": "Maize deficit irrigation",
+    "hypothesis": "Deficit irrigation maintains maize grain yield when water is reduced during flowering regardless of climate.",
+    "description": "Compare flowering stress, harvested yield, and irrigation water productivity across four studies."
+  }
+]

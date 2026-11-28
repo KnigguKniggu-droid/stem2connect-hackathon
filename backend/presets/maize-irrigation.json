@@ -1,0 +1,480 @@
+{
+  "query_id": "preset-maize-irrigation",
+  "hypothesis": "Deficit irrigation maintains maize grain yield when water is reduced during flowering regardless of climate.",
+  "domain": "Agriculture and water sustainability",
+  "mode": "preset",
+  "stats": {
+    "papers_analyzed": 4,
+    "institutes_queried": [
+      "NIH/PMC"
+    ],
+    "contradictions_found": 0,
+    "figures_audited": 0,
+    "anomalous_figures_flagged": 0
+  },
+  "papers": [
+    {
+      "paper_id": "PMC:PMC7031221",
+      "title": "Impact of water deficit stress in maize: Phenology and yield components",
+      "sources": [
+        "PubMed Central"
+      ],
+      "year": 2020,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7031221/",
+      "pdf_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC7031221.1/PMC7031221.1.pdf",
+      "doi": "10.1038/s41598-020-59689-7",
+      "setup": {
+        "hardware": "",
+        "precision": "",
+        "dataset_or_workload": "Managed water stress in maize lines at Ranchi, India",
+        "model": "Drought-tolerant and non-drought-tolerant maize lines",
+        "metric": "Grain yield per hectare",
+        "context_length": ""
+      },
+      "setup_evidence": {},
+      "figures": [],
+      "evidence": [
+        {
+          "paper_id": "PMC:PMC7031221",
+          "source_badge": "PubMed Central",
+          "stance": "LIMITATION",
+          "quote": "WDS at flowering and grain filling stage leads to significant yield penalty especially in NDT lines than DT lines.",
+          "page": 1,
+          "locator": "PDF page 1",
+          "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC7031221.1/PMC7031221.1.pdf#page=1",
+          "verified": true
+        }
+      ],
+      "findings": [
+        {
+          "kind": "NEGATIVE_RESULT",
+          "summary": "Managed water deficit spanning flowering and grain filling reduced grain yield at the Ranchi site. The treatment combined both stages.",
+          "evidence": {
+            "paper_id": "PMC:PMC7031221",
+            "source_badge": "PubMed Central",
+            "stance": "LIMITATION",
+            "quote": "WDS at flowering and grain filling stage leads to significant yield penalty especially in NDT lines than DT lines.",
+            "page": 1,
+            "locator": "PDF page 1",
+            "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC7031221.1/PMC7031221.1.pdf#page=1",
+            "verified": true
+          }
+        }
+      ],
+      "provenance": "fulltext"
+    },
+    {
+      "paper_id": "PMC:PMC10998497",
+      "title": "Pre‐silking water deficit in maize induced kernel loss through impaired silk growth and ovary carbohydrate dynamics",
+      "sources": [
+        "PubMed Central"
+      ],
+      "year": 2024,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10998497/",
+      "pdf_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC10998497.1/PMC10998497.1.pdf",
+      "doi": "10.1002/pei3.10141",
+      "setup": {
+        "hardware": "",
+        "precision": "",
+        "dataset_or_workload": "Greenhouse maize water stress during silk elongation",
+        "model": "",
+        "metric": "Kernels per ear and failed silk extrusion",
+        "context_length": ""
+      },
+      "setup_evidence": {},
+      "figures": [],
+      "evidence": [
+        {
+          "paper_id": "PMC:PMC10998497",
+          "source_badge": "PubMed Central",
+          "stance": "CONTEXT",
+          "quote": "Water deficit resulted in 58% kernel loss",
+          "page": 1,
+          "locator": "PDF page 1",
+          "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC10998497.1/PMC10998497.1.pdf#page=1",
+          "verified": true
+        }
+      ],
+      "findings": [
+        {
+          "kind": "NEGATIVE_RESULT",
+          "summary": "Water stress during silk elongation reduced kernel number across two greenhouse experiments. Kernel number is a yield component.",
+          "evidence": {
+            "paper_id": "PMC:PMC10998497",
+            "source_badge": "PubMed Central",
+            "stance": "CONTEXT",
+            "quote": "Water deficit resulted in 58% kernel loss",
+            "page": 1,
+            "locator": "PDF page 1",
+            "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC10998497.1/PMC10998497.1.pdf#page=1",
+            "verified": true
+          }
+        }
+      ],
+      "provenance": "fulltext"
+    },
+    {
+      "paper_id": "PMC:PMC6533300",
+      "title": "Effects of Soils and Irrigation Volume on Maize Yield, Irrigation Water Productivity, and Nitrogen Uptake",
+      "sources": [
+        "PubMed Central"
+      ],
+      "year": 2019,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6533300/",
+      "pdf_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC6533300.1/PMC6533300.1.pdf",
+      "doi": "10.1038/s41598-019-41447-z",
+      "setup": {
+        "hardware": "",
+        "precision": "",
+        "dataset_or_workload": "Full, medium, and low irrigation over five soil conditions in a northwest China oasis",
+        "model": "",
+        "metric": "Grain yield and irrigation water productivity",
+        "context_length": ""
+      },
+      "setup_evidence": {},
+      "figures": [],
+      "evidence": [
+        {
+          "paper_id": "PMC:PMC6533300",
+          "source_badge": "PubMed Central",
+          "stance": "LIMITATION",
+          "quote": "A reduction in irrigation volume did not significantly affect maize IWP in this study because of the reduced yield.",
+          "page": 7,
+          "locator": "PDF page 7",
+          "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC6533300.1/PMC6533300.1.pdf#page=7",
+          "verified": true
+        }
+      ],
+      "findings": [
+        {
+          "kind": "NEGATIVE_RESULT",
+          "summary": "In the northwest China oasis study, lower irrigation reduced yield while irrigation water productivity did not change significantly. Soil texture varied.",
+          "evidence": {
+            "paper_id": "PMC:PMC6533300",
+            "source_badge": "PubMed Central",
+            "stance": "LIMITATION",
+            "quote": "A reduction in irrigation volume did not significantly affect maize IWP in this study because of the reduced yield.",
+            "page": 7,
+            "locator": "PDF page 7",
+            "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC6533300.1/PMC6533300.1.pdf#page=7",
+            "verified": true
+          }
+        }
+      ],
+      "provenance": "fulltext"
+    },
+    {
+      "paper_id": "PMC:PMC12426604",
+      "title": "The regulatory effects of maize saving irrigation in arid region",
+      "sources": [
+        "PubMed Central"
+      ],
+      "year": 2025,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12426604/",
+      "pdf_url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12426604.1/PMC12426604.1.pdf",
+      "doi": "10.3389/fpls.2025.1641434",
+      "setup": {
+        "hardware": "",
+        "precision": "",
+        "dataset_or_workload": "Five irrigation levels at Huaxing Farm in Xinjiang, China, in 2024",
+        "model": "",
+        "metric": "Final grain yield and irrigation volume",
+        "context_length": ""
+      },
+      "setup_evidence": {
+        "dataset_or_workload": {
+          "paper_id": "PMC:PMC12426604",
+          "source_badge": "PubMed Central",
+          "stance": "CONTEXT",
+          "quote": "W1 represented mild RDI (10% irrigation volume reduction compared to CK)",
+          "page": 3,
+          "locator": "PDF page 3",
+          "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12426604.1/PMC12426604.1.pdf#page=3",
+          "verified": true
+        }
+      },
+      "figures": [],
+      "evidence": [
+        {
+          "paper_id": "PMC:PMC12426604",
+          "source_badge": "PubMed Central",
+          "stance": "CONTEXT",
+          "quote": "W1 represented mild RDI (10% irrigation volume reduction compared to CK)",
+          "page": 3,
+          "locator": "PDF page 3",
+          "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12426604.1/PMC12426604.1.pdf#page=3",
+          "verified": true
+        },
+        {
+          "paper_id": "PMC:PMC12426604",
+          "source_badge": "PubMed Central",
+          "stance": "CONTEXT",
+          "quote": "a significant increase in final yield by 8.0% compared to the CK.",
+          "page": 8,
+          "locator": "PDF page 8",
+          "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12426604.1/PMC12426604.1.pdf#page=8",
+          "verified": true
+        }
+      ],
+      "findings": [
+        {
+          "kind": "SETUP",
+          "summary": "Emergence irrigation was constant across treatments. W1 reduced irrigation after emergence over several growth stages. The paper describes W1 as a nominal 10% reduction.",
+          "evidence": {
+            "paper_id": "PMC:PMC12426604",
+            "source_badge": "PubMed Central",
+            "stance": "CONTEXT",
+            "quote": "W1 represented mild RDI (10% irrigation volume reduction compared to CK)",
+            "page": 3,
+            "locator": "PDF page 3",
+            "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12426604.1/PMC12426604.1.pdf#page=3",
+            "verified": true
+          }
+        },
+        {
+          "kind": "CLAIM",
+          "summary": "The authors report 8.0% higher final yield in W1 than the full-irrigation control at Huaxing Farm in Xinjiang in 2024.",
+          "evidence": {
+            "paper_id": "PMC:PMC12426604",
+            "source_badge": "PubMed Central",
+            "stance": "CONTEXT",
+            "quote": "a significant increase in final yield by 8.0% compared to the CK.",
+            "page": 8,
+            "locator": "PDF page 8",
+            "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12426604.1/PMC12426604.1.pdf#page=8",
+            "verified": true
+          }
+        }
+      ],
+      "provenance": "fulltext"
+    }
+  ],
+  "synthesis_matrix": [
+    {
+      "dimension": "Reproductive-stage stress and yield",
+      "status": "CONFOUNDED",
+      "consensus_summary": "The Ranchi trial recorded lower grain yield under combined flowering and grain-filling stress. The greenhouse study recorded fewer kernels under water stress during silk elongation.",
+      "confounding_factor": "The studies used different stages, settings, and outcomes. Neither comparison isolates the field grain-yield effect of a flowering-only cut.",
+      "visual_audit_note": "",
+      "evidence": [
+        {
+          "paper_id": "PMC:PMC7031221",
+          "source_badge": "PubMed Central",
+          "stance": "LIMITATION",
+          "quote": "WDS at flowering and grain filling stage leads to significant yield penalty especially in NDT lines than DT lines.",
+          "page": 1,
+          "locator": "PDF page 1",
+          "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC7031221.1/PMC7031221.1.pdf#page=1",
+          "verified": true
+        },
+        {
+          "paper_id": "PMC:PMC10998497",
+          "source_badge": "PubMed Central",
+          "stance": "CONTEXT",
+          "quote": "Water deficit resulted in 58% kernel loss",
+          "page": 1,
+          "locator": "PDF page 1",
+          "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC10998497.1/PMC10998497.1.pdf#page=1",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "dimension": "Grain yield and irrigation water productivity",
+      "status": "CONFOUNDED",
+      "consensus_summary": "The oasis study found lower grain yield with no statistically significant change in irrigation water productivity. Elsewhere in Xinjiang, W1 had higher reported grain yield with lower seasonal irrigation volume than its control.",
+      "confounding_factor": "The studies used different irrigation schedules and soil settings. Irrigation water productivity is grain yield per unit of irrigation water and has a different denominator from water productivity based on evapotranspiration.",
+      "visual_audit_note": "",
+      "evidence": [
+        {
+          "paper_id": "PMC:PMC6533300",
+          "source_badge": "PubMed Central",
+          "stance": "LIMITATION",
+          "quote": "A reduction in irrigation volume did not significantly affect maize IWP in this study because of the reduced yield.",
+          "page": 7,
+          "locator": "PDF page 7",
+          "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC6533300.1/PMC6533300.1.pdf#page=7",
+          "verified": true
+        },
+        {
+          "paper_id": "PMC:PMC12426604",
+          "source_badge": "PubMed Central",
+          "stance": "CONTEXT",
+          "quote": "a significant increase in final yield by 8.0% compared to the CK.",
+          "page": 8,
+          "locator": "PDF page 8",
+          "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12426604.1/PMC12426604.1.pdf#page=8",
+          "verified": true
+        },
+        {
+          "paper_id": "PMC:PMC12426604",
+          "source_badge": "PubMed Central",
+          "stance": "CONTEXT",
+          "quote": "W1 represented mild RDI (10% irrigation volume reduction compared to CK)",
+          "page": 3,
+          "locator": "PDF page 3",
+          "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12426604.1/PMC12426604.1.pdf#page=3",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "dimension": "Flowering-only yield response across climates",
+      "status": "UNTESTED",
+      "consensus_summary": "These papers do not establish a common flowering-only deficit that preserves final yield across climates.",
+      "confounding_factor": "The Ranchi trial combined reproductive stages. The Xinjiang trial reduced irrigation across several stages. The pre-silking work used a greenhouse and measured kernel number.",
+      "visual_audit_note": "",
+      "evidence": [
+        {
+          "paper_id": "PMC:PMC7031221",
+          "source_badge": "PubMed Central",
+          "stance": "LIMITATION",
+          "quote": "WDS at flowering and grain filling stage leads to significant yield penalty especially in NDT lines than DT lines.",
+          "page": 1,
+          "locator": "PDF page 1",
+          "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC7031221.1/PMC7031221.1.pdf#page=1",
+          "verified": true
+        },
+        {
+          "paper_id": "PMC:PMC12426604",
+          "source_badge": "PubMed Central",
+          "stance": "CONTEXT",
+          "quote": "W1 represented mild RDI (10% irrigation volume reduction compared to CK)",
+          "page": 3,
+          "locator": "PDF page 3",
+          "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12426604.1/PMC12426604.1.pdf#page=3",
+          "verified": true
+        },
+        {
+          "paper_id": "PMC:PMC10998497",
+          "source_badge": "PubMed Central",
+          "stance": "CONTEXT",
+          "quote": "Water deficit resulted in 58% kernel loss",
+          "page": 1,
+          "locator": "PDF page 1",
+          "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC10998497.1/PMC10998497.1.pdf#page=1",
+          "verified": true
+        }
+      ]
+    }
+  ],
+  "premortem_risks": [
+    {
+      "risk_id": "maize-stage-overlap",
+      "severity": "HIGH",
+      "title": "Stress extends into grain filling",
+      "description": "Stress at more than one stage obscures the effect of irrigation during flowering.",
+      "mitigation": "Compare a flowering-only treatment with a fully irrigated control. Record actual soil-water status through grain filling and compare with a separate grain-filling treatment.",
+      "enabled_by_default": false,
+      "evidence": [
+        {
+          "paper_id": "PMC:PMC7031221",
+          "source_badge": "PubMed Central",
+          "stance": "LIMITATION",
+          "quote": "WDS at flowering and grain filling stage leads to significant yield penalty especially in NDT lines than DT lines.",
+          "page": 1,
+          "locator": "PDF page 1",
+          "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC7031221.1/PMC7031221.1.pdf#page=1",
+          "verified": true
+        },
+        {
+          "paper_id": "PMC:PMC12426604",
+          "source_badge": "PubMed Central",
+          "stance": "CONTEXT",
+          "quote": "W1 represented mild RDI (10% irrigation volume reduction compared to CK)",
+          "page": 3,
+          "locator": "PDF page 3",
+          "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12426604.1/PMC12426604.1.pdf#page=3",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "risk_id": "maize-endpoint-mismatch",
+      "severity": "HIGH",
+      "title": "A ratio or component hides yield loss",
+      "description": "Irrigation water productivity and kernel number can change independently of harvested grain yield.",
+      "mitigation": "Record grain yield at common moisture, applied irrigation, and kernel number as separate measurements. Label any ratio with its water denominator.",
+      "enabled_by_default": false,
+      "evidence": [
+        {
+          "paper_id": "PMC:PMC6533300",
+          "source_badge": "PubMed Central",
+          "stance": "LIMITATION",
+          "quote": "A reduction in irrigation volume did not significantly affect maize IWP in this study because of the reduced yield.",
+          "page": 7,
+          "locator": "PDF page 7",
+          "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC6533300.1/PMC6533300.1.pdf#page=7",
+          "verified": true
+        },
+        {
+          "paper_id": "PMC:PMC10998497",
+          "source_badge": "PubMed Central",
+          "stance": "CONTEXT",
+          "quote": "Water deficit resulted in 58% kernel loss",
+          "page": 1,
+          "locator": "PDF page 1",
+          "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC10998497.1/PMC10998497.1.pdf#page=1",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "risk_id": "maize-site-transfer",
+      "severity": "MEDIUM",
+      "title": "One site or season drives the result",
+      "description": "Soil texture, site weather, and drought tolerance can change the response to the same treatment.",
+      "mitigation": "Predefine a yield-preservation margin. Replicate the same stage-specific comparison across sites and seasons. Record cultivar, rainfall, and soil texture.",
+      "enabled_by_default": false,
+      "evidence": [
+        {
+          "paper_id": "PMC:PMC7031221",
+          "source_badge": "PubMed Central",
+          "stance": "LIMITATION",
+          "quote": "WDS at flowering and grain filling stage leads to significant yield penalty especially in NDT lines than DT lines.",
+          "page": 1,
+          "locator": "PDF page 1",
+          "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC7031221.1/PMC7031221.1.pdf#page=1",
+          "verified": true
+        },
+        {
+          "paper_id": "PMC:PMC6533300",
+          "source_badge": "PubMed Central",
+          "stance": "LIMITATION",
+          "quote": "A reduction in irrigation volume did not significantly affect maize IWP in this study because of the reduced yield.",
+          "page": 7,
+          "locator": "PDF page 7",
+          "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC6533300.1/PMC6533300.1.pdf#page=7",
+          "verified": true
+        },
+        {
+          "paper_id": "PMC:PMC12426604",
+          "source_badge": "PubMed Central",
+          "stance": "CONTEXT",
+          "quote": "a significant increase in final yield by 8.0% compared to the CK.",
+          "page": 8,
+          "locator": "PDF page 8",
+          "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12426604.1/PMC12426604.1.pdf#page=8",
+          "verified": true
+        }
+      ]
+    }
+  ],
+  "starter_code": {
+    "language": "python",
+    "filename": "stem2connect_generic.py",
+    "base_code": "\"\"\"Synthetic control check. This script has no maize data or irrigation model.\"\"\"\nimport json\nimport random\nimport statistics\n\nSEEDS = [410]\nFIXED_EVAL_SPLIT = False\nREPORT_WORST_CASE = False\n# VERITASLAB_RISK_PATCHES\n\nif __name__ == \"__main__\":\n    for seed in SEEDS:\n        rng = random.Random(seed)\n        population = [rng.gauss(0, 1) for _ in range(100)]\n        holdout = sorted(random.Random(52 if FIXED_EVAL_SPLIT else seed).sample(range(100), 20))\n        measured = [population[index] for index in holdout]\n        row = {\"seed\": seed, \"sample_count\": len(holdout), \"indices\": holdout,\n               \"mean\": statistics.mean(measured)}\n        if REPORT_WORST_CASE:\n            row[\"maximum_absolute_measurement\"] = max(map(abs, measured))\n        print(json.dumps(row))\n",
+    "risk_patches": {}
+  },
+  "source_reports": [
+    {
+      "source": "NIH/PMC",
+      "state": "cached",
+      "detail": "Four curated primary full-text articles with page-verified excerpts."
+    }
+  ],
+  "warnings": [
+    "This offline preset uses four selected papers. It does not establish a flowering-only yield response across climates.",
+    "The generic Python starter and its preview use synthetic values. They contain no maize measurements or irrigation model."
+  ]
+}

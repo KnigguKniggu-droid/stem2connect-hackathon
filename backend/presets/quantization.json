@@ -1,0 +1,612 @@
+{
+  "query_id": "preset-quantization",
+  "hypothesis": "A fixed low-bit quantization format works equally well for all elements of the KV cache.",
+  "domain": "AI and computer systems",
+  "mode": "preset",
+  "stats": {
+    "papers_analyzed": 4,
+    "institutes_queried": [
+      "PMLR",
+      "arXiv"
+    ],
+    "contradictions_found": 0,
+    "figures_audited": 0,
+    "anomalous_figures_flagged": 0
+  },
+  "papers": [
+    {
+      "paper_id": "arXiv:2402.02750",
+      "title": "KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache",
+      "sources": [
+        "arXiv"
+      ],
+      "year": 2024,
+      "url": "https://arxiv.org/abs/2402.02750",
+      "pdf_url": "https://arxiv.org/pdf/2402.02750",
+      "doi": "",
+      "setup": {
+        "hardware": "",
+        "precision": "Asymmetric 2-bit KV cache",
+        "dataset_or_workload": "Low-bit key and value cache behavior",
+        "model": "Llama-2-13B in Table 2",
+        "metric": "Relative reconstruction and attention-score errors",
+        "context_length": ""
+      },
+      "setup_evidence": {},
+      "figures": [
+        {
+          "figure_id": "kivi-key-grouping-errors",
+          "image_url": "/static/presets/kivi-key-grouping-errors.png",
+          "caption": "Original redraw. KIVI Table 2 | Llama-2-13B relative attention-score error (table units)",
+          "page": 4,
+          "locator": "PDF page 4",
+          "tm_audit": null
+        }
+      ],
+      "evidence": [
+        {
+          "paper_id": "arXiv:2402.02750",
+          "source_badge": "arXiv",
+          "stance": "REFUTES",
+          "quote": "key cache should be quantized per-channel and value cache should be quantized per-token",
+          "page": 2,
+          "locator": "PDF page 2",
+          "url": "https://arxiv.org/pdf/2402.02750#page=2",
+          "verified": true
+        },
+        {
+          "paper_id": "arXiv:2402.02750",
+          "source_badge": "arXiv",
+          "stance": "CONTEXT",
+          "quote": "relative error statistics averaged over all layers and all heads",
+          "page": 4,
+          "locator": "PDF page 4",
+          "url": "https://arxiv.org/pdf/2402.02750#page=4",
+          "verified": true
+        }
+      ],
+      "findings": [
+        {
+          "kind": "CLAIM",
+          "summary": "The authors recommend per-channel key grouping and per-token value grouping.",
+          "evidence": {
+            "paper_id": "arXiv:2402.02750",
+            "source_badge": "arXiv",
+            "stance": "REFUTES",
+            "quote": "key cache should be quantized per-channel and value cache should be quantized per-token",
+            "page": 2,
+            "locator": "PDF page 2",
+            "url": "https://arxiv.org/pdf/2402.02750#page=2",
+            "verified": true
+          }
+        },
+        {
+          "kind": "SETUP",
+          "summary": "Table 2 aggregates relative errors over all layers and heads of Llama-2-13B.",
+          "evidence": {
+            "paper_id": "arXiv:2402.02750",
+            "source_badge": "arXiv",
+            "stance": "CONTEXT",
+            "quote": "relative error statistics averaged over all layers and all heads",
+            "page": 4,
+            "locator": "PDF page 4",
+            "url": "https://arxiv.org/pdf/2402.02750#page=4",
+            "verified": true
+          }
+        }
+      ],
+      "provenance": "pdf"
+    },
+    {
+      "paper_id": "arXiv:2401.18079",
+      "title": "KVQuant: Towards 10 Million Context Length LLM Inference with KV Cache Quantization",
+      "sources": [
+        "arXiv"
+      ],
+      "year": 2024,
+      "url": "https://arxiv.org/abs/2401.18079",
+      "pdf_url": "https://arxiv.org/pdf/2401.18079",
+      "doi": "",
+      "setup": {
+        "hardware": "",
+        "precision": "Low-bit KV activations with dense-and-sparse quantization",
+        "dataset_or_workload": "Long-context LLM inference",
+        "model": "",
+        "metric": "WikiText-2 perplexity in Table 1",
+        "context_length": ""
+      },
+      "setup_evidence": {},
+      "figures": [
+        {
+          "figure_id": "kvquant-wikitext-perplexity",
+          "image_url": "/static/presets/kvquant-wikitext-perplexity.png",
+          "caption": "Original redraw. KVQuant Table 1 | LLaMA-7B on WikiText-2 | lower is better",
+          "page": 7,
+          "locator": "PDF page 7",
+          "tm_audit": null
+        }
+      ],
+      "evidence": [
+        {
+          "paper_id": "arXiv:2401.18079",
+          "source_badge": "arXiv",
+          "stance": "LIMITATION",
+          "quote": "",
+          "page": 1,
+          "locator": "PDF page 1",
+          "url": "https://arxiv.org/pdf/2401.18079v6#page=1",
+          "verified": false,
+          "citation_summary": "KVQuant stores unusually large entries separately for each vector so the remaining entries can use a narrower quantization range."
+        },
+        {
+          "paper_id": "arXiv:2401.18079",
+          "source_badge": "arXiv",
+          "stance": "CONTEXT",
+          "quote": "",
+          "page": 7,
+          "locator": "PDF page 7",
+          "url": "https://arxiv.org/pdf/2401.18079v6#page=7",
+          "verified": false,
+          "citation_summary": "For the WikiText-2 perplexity comparison, KVQuant quantizes the keys channel by channel before applying rotary position encoding."
+        }
+      ],
+      "findings": [
+        {
+          "kind": "SETUP",
+          "summary": "The quantization procedure isolates outliers separately for each vector.",
+          "evidence": {
+            "paper_id": "arXiv:2401.18079",
+            "source_badge": "arXiv",
+            "stance": "LIMITATION",
+            "quote": "",
+            "page": 1,
+            "locator": "PDF page 1",
+            "url": "https://arxiv.org/pdf/2401.18079v6#page=1",
+            "verified": false,
+            "citation_summary": "KVQuant stores unusually large entries separately for each vector so the remaining entries can use a narrower quantization range."
+          }
+        },
+        {
+          "kind": "SETUP",
+          "summary": "The WikiText-2 evaluation applies per-channel key quantization before rotary position encoding.",
+          "evidence": {
+            "paper_id": "arXiv:2401.18079",
+            "source_badge": "arXiv",
+            "stance": "CONTEXT",
+            "quote": "",
+            "page": 7,
+            "locator": "PDF page 7",
+            "url": "https://arxiv.org/pdf/2401.18079v6#page=7",
+            "verified": false,
+            "citation_summary": "For the WikiText-2 perplexity comparison, KVQuant quantizes the keys channel by channel before applying rotary position encoding."
+          }
+        }
+      ],
+      "provenance": "pdf"
+    },
+    {
+      "paper_id": "arXiv:2405.06219v3",
+      "title": "SKVQ: Sliding-window Key and Value Cache Quantization for Large Language Models",
+      "sources": [
+        "arXiv"
+      ],
+      "year": 2024,
+      "url": "https://arxiv.org/abs/2405.06219v3",
+      "pdf_url": "https://arxiv.org/pdf/2405.06219v3",
+      "doi": "",
+      "setup": {
+        "hardware": "",
+        "precision": "Higher precision for recent tokens and lower precision for earlier tokens",
+        "dataset_or_workload": "Language modeling and long-context tasks",
+        "model": "",
+        "metric": "",
+        "context_length": ""
+      },
+      "setup_evidence": {},
+      "figures": [],
+      "evidence": [
+        {
+          "paper_id": "arXiv:2405.06219v3",
+          "source_badge": "arXiv",
+          "stance": "CONTEXT",
+          "quote": "",
+          "page": 2,
+          "locator": "PDF page 2",
+          "url": "https://arxiv.org/pdf/2405.06219v3#page=2",
+          "verified": false,
+          "citation_summary": "SKVQ groups channels with similar statistics, then limits the largest values in each group before low-bit encoding."
+        },
+        {
+          "paper_id": "arXiv:2405.06219v3",
+          "source_badge": "arXiv",
+          "stance": "REFUTES",
+          "quote": "",
+          "page": 1,
+          "locator": "PDF page 1",
+          "url": "https://arxiv.org/pdf/2405.06219v3#page=1",
+          "verified": false,
+          "citation_summary": "SKVQ reserves a moving high-precision window for the latest entries in the key-value cache."
+        }
+      ],
+      "findings": [
+        {
+          "kind": "SETUP",
+          "summary": "SKVQ applies dynamic clipping after grouping similar channels.",
+          "evidence": {
+            "paper_id": "arXiv:2405.06219v3",
+            "source_badge": "arXiv",
+            "stance": "CONTEXT",
+            "quote": "",
+            "page": 2,
+            "locator": "PDF page 2",
+            "url": "https://arxiv.org/pdf/2405.06219v3#page=2",
+            "verified": false,
+            "citation_summary": "SKVQ groups channels with similar statistics, then limits the largest values in each group before low-bit encoding."
+          }
+        },
+        {
+          "kind": "SETUP",
+          "summary": "Recent tokens in the sliding window retain higher precision than older quantized tokens.",
+          "evidence": {
+            "paper_id": "arXiv:2405.06219v3",
+            "source_badge": "arXiv",
+            "stance": "REFUTES",
+            "quote": "",
+            "page": 1,
+            "locator": "PDF page 1",
+            "url": "https://arxiv.org/pdf/2405.06219v3#page=1",
+            "verified": false,
+            "citation_summary": "SKVQ reserves a moving high-precision window for the latest entries in the key-value cache."
+          }
+        }
+      ],
+      "provenance": "pdf"
+    },
+    {
+      "paper_id": "PMLR:kang24a",
+      "title": "GEAR: An Efficient Error Reduction Framework for KV Cache Compression in LLM Inference",
+      "sources": [
+        "PMLR"
+      ],
+      "year": 2024,
+      "url": "https://proceedings.mlr.press/v262/kang24a.html",
+      "pdf_url": "https://raw.githubusercontent.com/mlresearch/v262/main/assets/kang24a/kang24a.pdf",
+      "doi": "",
+      "setup": {
+        "hardware": "",
+        "precision": "2-bit and 4-bit with low-rank and sparse corrections",
+        "dataset_or_workload": "GSM8K, AQuA and BBH in Table 1",
+        "model": "",
+        "metric": "Task accuracy by method and model",
+        "context_length": ""
+      },
+      "setup_evidence": {},
+      "figures": [
+        {
+          "figure_id": "gear-gsm8k-accuracy",
+          "image_url": "/static/presets/gear-gsm8k-accuracy.png",
+          "caption": "Original redraw. GEAR Table 1 | LLaMA3-8B GSM8K accuracy (%)",
+          "page": 5,
+          "locator": "PDF page 5",
+          "tm_audit": null
+        }
+      ],
+      "evidence": [
+        {
+          "paper_id": "PMLR:kang24a",
+          "source_badge": "PMLR",
+          "stance": "CONTEXT",
+          "quote": "a sparse matrix S to capture the individual outliers",
+          "page": 4,
+          "locator": "PDF page 4",
+          "url": "https://raw.githubusercontent.com/mlresearch/v262/main/assets/kang24a/kang24a.pdf#page=4",
+          "verified": true
+        },
+        {
+          "paper_id": "PMLR:kang24a",
+          "source_badge": "PMLR",
+          "stance": "CONTEXT",
+          "quote": "KIVIg = 64, nb = 64 2 21.7% 30.17",
+          "page": 5,
+          "locator": "PDF page 5",
+          "url": "https://raw.githubusercontent.com/mlresearch/v262/main/assets/kang24a/kang24a.pdf#page=5",
+          "verified": true
+        },
+        {
+          "paper_id": "PMLR:kang24a",
+          "source_badge": "PMLR",
+          "stance": "CONTEXT",
+          "quote": "GEAR(KIVI,g=64) s=2%,r=4 2 27.6% 54.59",
+          "page": 5,
+          "locator": "PDF page 5",
+          "url": "https://raw.githubusercontent.com/mlresearch/v262/main/assets/kang24a/kang24a.pdf#page=5",
+          "verified": true
+        },
+        {
+          "paper_id": "PMLR:kang24a",
+          "source_badge": "PMLR",
+          "stance": "CONTEXT",
+          "quote": "To align with grouping of per-channel Key and per-token Value quantization, we leverage a per-vector outlier filtering.",
+          "page": 4,
+          "locator": "PDF page 4",
+          "url": "https://raw.githubusercontent.com/mlresearch/v262/main/assets/kang24a/kang24a.pdf#page=4",
+          "verified": true
+        }
+      ],
+      "findings": [
+        {
+          "kind": "SETUP",
+          "summary": "GEAR adds a sparse correction for outlier entries.",
+          "evidence": {
+            "paper_id": "PMLR:kang24a",
+            "source_badge": "PMLR",
+            "stance": "CONTEXT",
+            "quote": "a sparse matrix S to capture the individual outliers",
+            "page": 4,
+            "locator": "PDF page 4",
+            "url": "https://raw.githubusercontent.com/mlresearch/v262/main/assets/kang24a/kang24a.pdf#page=4",
+            "verified": true
+          }
+        },
+        {
+          "kind": "NEGATIVE_RESULT",
+          "summary": "In GEAR's evaluation, this two-bit KIVI configuration scored 30.17% on GSM8K with LLaMA3-8B.",
+          "evidence": {
+            "paper_id": "PMLR:kang24a",
+            "source_badge": "PMLR",
+            "stance": "CONTEXT",
+            "quote": "KIVIg = 64, nb = 64 2 21.7% 30.17",
+            "page": 5,
+            "locator": "PDF page 5",
+            "url": "https://raw.githubusercontent.com/mlresearch/v262/main/assets/kang24a/kang24a.pdf#page=5",
+            "verified": true
+          }
+        },
+        {
+          "kind": "SETUP",
+          "summary": "GEAR's KCVT backbone uses channel-wise key grouping and token-wise value grouping. This passage describes the implementation.",
+          "evidence": {
+            "paper_id": "PMLR:kang24a",
+            "source_badge": "PMLR",
+            "stance": "CONTEXT",
+            "quote": "To align with grouping of per-channel Key and per-token Value quantization, we leverage a per-vector outlier filtering.",
+            "page": 4,
+            "locator": "PDF page 4",
+            "url": "https://raw.githubusercontent.com/mlresearch/v262/main/assets/kang24a/kang24a.pdf#page=4",
+            "verified": true
+          }
+        }
+      ],
+      "provenance": "pdf"
+    }
+  ],
+  "synthesis_matrix": [
+    {
+      "dimension": "Key and value grouping in these studies",
+      "status": "UNTESTED",
+      "consensus_summary": "KIVI and the KCVT backbone used by GEAR group keys by channel and values by token. In KVQuant's WikiText-2 evaluation, key quantization occurs before the rotary positional transform.",
+      "confounding_factor": "This row compares reported setups. The effect of grouping axis alone remains untested across these studies.",
+      "visual_audit_note": "",
+      "evidence": [
+        {
+          "paper_id": "arXiv:2402.02750",
+          "source_badge": "arXiv",
+          "stance": "REFUTES",
+          "quote": "key cache should be quantized per-channel and value cache should be quantized per-token",
+          "page": 2,
+          "locator": "PDF page 2",
+          "url": "https://arxiv.org/pdf/2402.02750#page=2",
+          "verified": true
+        },
+        {
+          "paper_id": "arXiv:2402.02750",
+          "source_badge": "arXiv",
+          "stance": "CONTEXT",
+          "quote": "relative error statistics averaged over all layers and all heads",
+          "page": 4,
+          "locator": "PDF page 4",
+          "url": "https://arxiv.org/pdf/2402.02750#page=4",
+          "verified": true
+        },
+        {
+          "paper_id": "arXiv:2401.18079",
+          "source_badge": "arXiv",
+          "stance": "CONTEXT",
+          "quote": "",
+          "page": 7,
+          "locator": "PDF page 7",
+          "url": "https://arxiv.org/pdf/2401.18079v6#page=7",
+          "verified": false,
+          "citation_summary": "For the WikiText-2 perplexity comparison, KVQuant quantizes the keys channel by channel before applying rotary position encoding."
+        },
+        {
+          "paper_id": "PMLR:kang24a",
+          "source_badge": "PMLR",
+          "stance": "CONTEXT",
+          "quote": "To align with grouping of per-channel Key and per-token Value quantization, we leverage a per-vector outlier filtering.",
+          "page": 4,
+          "locator": "PDF page 4",
+          "url": "https://raw.githubusercontent.com/mlresearch/v262/main/assets/kang24a/kang24a.pdf#page=4",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "dimension": "Outliers and shared scales",
+      "status": "CONFOUNDED",
+      "consensus_summary": "KVQuant isolates outliers. KIVI varies the direction of grouping for keys and values.",
+      "confounding_factor": "The quantization algorithms and evaluation setups differ.",
+      "visual_audit_note": "",
+      "evidence": [
+        {
+          "paper_id": "arXiv:2402.02750",
+          "source_badge": "arXiv",
+          "stance": "REFUTES",
+          "quote": "key cache should be quantized per-channel and value cache should be quantized per-token",
+          "page": 2,
+          "locator": "PDF page 2",
+          "url": "https://arxiv.org/pdf/2402.02750#page=2",
+          "verified": true
+        },
+        {
+          "paper_id": "arXiv:2401.18079",
+          "source_badge": "arXiv",
+          "stance": "LIMITATION",
+          "quote": "",
+          "page": 1,
+          "locator": "PDF page 1",
+          "url": "https://arxiv.org/pdf/2401.18079v6#page=1",
+          "verified": false,
+          "citation_summary": "KVQuant stores unusually large entries separately for each vector so the remaining entries can use a narrower quantization range."
+        },
+        {
+          "paper_id": "PMLR:kang24a",
+          "source_badge": "PMLR",
+          "stance": "CONTEXT",
+          "quote": "a sparse matrix S to capture the individual outliers",
+          "page": 4,
+          "locator": "PDF page 4",
+          "url": "https://raw.githubusercontent.com/mlresearch/v262/main/assets/kang24a/kang24a.pdf#page=4",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "dimension": "The same nominal bit width can behave differently",
+      "status": "CONFOUNDED",
+      "consensus_summary": "GEAR reports 30.17% for a two-bit KIVI configuration and 54.59% with GEAR corrections on LLaMA3-8B GSM8K. SKVQ retains more precision for recent tokens.",
+      "confounding_factor": "Methods reserve different amounts of memory for correction or recent tokens. Compare both quality and effective cache size.",
+      "visual_audit_note": "",
+      "evidence": [
+        {
+          "paper_id": "PMLR:kang24a",
+          "source_badge": "PMLR",
+          "stance": "CONTEXT",
+          "quote": "KIVIg = 64, nb = 64 2 21.7% 30.17",
+          "page": 5,
+          "locator": "PDF page 5",
+          "url": "https://raw.githubusercontent.com/mlresearch/v262/main/assets/kang24a/kang24a.pdf#page=5",
+          "verified": true
+        },
+        {
+          "paper_id": "PMLR:kang24a",
+          "source_badge": "PMLR",
+          "stance": "CONTEXT",
+          "quote": "GEAR(KIVI,g=64) s=2%,r=4 2 27.6% 54.59",
+          "page": 5,
+          "locator": "PDF page 5",
+          "url": "https://raw.githubusercontent.com/mlresearch/v262/main/assets/kang24a/kang24a.pdf#page=5",
+          "verified": true
+        },
+        {
+          "paper_id": "arXiv:2405.06219v3",
+          "source_badge": "arXiv",
+          "stance": "REFUTES",
+          "quote": "",
+          "page": 1,
+          "locator": "PDF page 1",
+          "url": "https://arxiv.org/pdf/2405.06219v3#page=1",
+          "verified": false,
+          "citation_summary": "SKVQ reserves a moving high-precision window for the latest entries in the key-value cache."
+        }
+      ]
+    }
+  ],
+  "premortem_risks": [
+    {
+      "risk_id": "RISK_01",
+      "severity": "HIGH",
+      "title": "An outlier widens the shared quantization range",
+      "description": "KVQuant documents separately isolating outliers to address range skew.",
+      "mitigation": "Compare a clean synthetic vector with the same vector containing a single outlier.",
+      "enabled_by_default": true,
+      "evidence": [
+        {
+          "paper_id": "arXiv:2401.18079",
+          "source_badge": "arXiv",
+          "stance": "LIMITATION",
+          "quote": "",
+          "page": 1,
+          "locator": "PDF page 1",
+          "url": "https://arxiv.org/pdf/2401.18079v6#page=1",
+          "verified": false,
+          "citation_summary": "KVQuant stores unusually large entries separately for each vector so the remaining entries can use a narrower quantization range."
+        },
+        {
+          "paper_id": "PMLR:kang24a",
+          "source_badge": "PMLR",
+          "stance": "CONTEXT",
+          "quote": "a sparse matrix S to capture the individual outliers",
+          "page": 4,
+          "locator": "PDF page 4",
+          "url": "https://raw.githubusercontent.com/mlresearch/v262/main/assets/kang24a/kang24a.pdf#page=4",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "risk_id": "RISK_02",
+      "severity": "MEDIUM",
+      "title": "Group size is part of the protocol",
+      "description": "Grouping decisions differ across techniques.",
+      "mitigation": "Sweep groups of 8, 16 and 32.",
+      "enabled_by_default": true,
+      "evidence": [
+        {
+          "paper_id": "arXiv:2402.02750",
+          "source_badge": "arXiv",
+          "stance": "REFUTES",
+          "quote": "key cache should be quantized per-channel and value cache should be quantized per-token",
+          "page": 2,
+          "locator": "PDF page 2",
+          "url": "https://arxiv.org/pdf/2402.02750#page=2",
+          "verified": true
+        },
+        {
+          "paper_id": "arXiv:2402.02750",
+          "source_badge": "arXiv",
+          "stance": "CONTEXT",
+          "quote": "relative error statistics averaged over all layers and all heads",
+          "page": 4,
+          "locator": "PDF page 4",
+          "url": "https://arxiv.org/pdf/2402.02750#page=4",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "risk_id": "RISK_03",
+      "severity": "LOW",
+      "title": "An average can hide a severe element error",
+      "description": "Local reconstruction errors can vary within a vector.",
+      "mitigation": "Report the largest element error alongside the mean.",
+      "enabled_by_default": false,
+      "evidence": []
+    }
+  ],
+  "starter_code": {
+    "language": "python",
+    "filename": "stem2connect_quantization.py",
+    "base_code": "\"\"\"Synthetic blockwise signed-int4 error probe. Uses only Python's standard library.\"\"\"\nimport json\nimport random\nimport statistics\n\nSEEDS = [410]\nBLOCK_SIZES = [16]\nCHECK_OUTLIERS = False\nREPORT_WORST_CASE = False\n# VERITASLAB_RISK_PATCHES\n\ndef quantize(values, block_size):\n    reconstructed = []\n    for start in range(0, len(values), block_size):\n        block = values[start:start + block_size]\n        scale = max(map(abs, block), default=0) / 7 or 1\n        reconstructed.extend(round(value / scale) * scale for value in block)\n    return reconstructed\n\nif __name__ == \"__main__\":\n    for seed in SEEDS:\n        rng = random.Random(seed)\n        baseline = [rng.gauss(0, 1) for _ in range(256)]\n        for outlier in ([False, True] if CHECK_OUTLIERS else [False]):\n            values = baseline.copy()\n            if outlier:\n                values[8] = 32.0\n            for block in BLOCK_SIZES:\n                errors = [abs(a-b) for a, b in zip(values, quantize(values, block))]\n                row = {\"seed\": seed, \"outlier\": outlier, \"block_size\": block,\n                       \"mean_absolute_error\": statistics.mean(errors)}\n                if REPORT_WORST_CASE:\n                    row[\"max_absolute_error\"] = max(errors)\n                print(json.dumps(row))\n",
+    "risk_patches": {
+      "RISK_01": "CHECK_OUTLIERS = True",
+      "RISK_02": "BLOCK_SIZES = [8, 16, 32]",
+      "RISK_03": "REPORT_WORST_CASE = True"
+    }
+  },
+  "source_reports": [
+    {
+      "source": "PMLR",
+      "state": "cached",
+      "detail": "Curated publisher PDF evidence."
+    },
+    {
+      "source": "arXiv",
+      "state": "cached",
+      "detail": "Curated publisher PDF evidence."
+    }
+  ],
+  "warnings": [
+    "Cached publisher excerpts. The runnable preview is a synthetic signed-int4 sensitivity probe, separate from published LLM accuracy."
+  ]
+}

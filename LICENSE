@@ -1,0 +1,13 @@
+Copyright (c) 2026 William Lu and Kartikeya. All rights reserved.
+
+This repository is public so that the STEM2Connect AI Hackathon judges can review it. No permission is granted to
+copy, modify, distribute or reuse any part of it, including the frontend design, the story site, the motion
+components and the workbench interface, without written permission from the authors.
+
+Judging exception: STEM2Connect AI Hackathon judges and organisers may clone or download this repository, install its
+dependencies and run it locally, solely to evaluate the submission, and must delete their local copy once judging is
+complete. This exception grants no other rights.
+
+Third-party components keep their own licences. They are listed in README.md under "Earlier work and frontend
+credits" and in the package manifests: three.js (MIT), IBM Plex fonts (SIL OFL 1.1, frontend/public/fonts), and the
+npm and Python dependencies under their respective licences.

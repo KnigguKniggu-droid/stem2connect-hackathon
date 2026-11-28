@@ -1,0 +1,127 @@
+/* Story hero, the cover flight (FlyHero.tsx, data-element="rail"). Tokens only, from workbench.css :root; every
+   selector under .fly. Three states share one DOM: stacked stills (server render, reduced motion, no WebGL), the
+   runway before the engine (copy placed by CSS where the engine will hold it), and the 3D layer (the engine writes
+   each station's matrix3d and opacity). No fills behind text but the door's paper slip; no glow. */
+.st-hero.fly {
+  --fly-pull: 92px;                         /* the sticky header's height (mark/header.css): the stage runs under it */
+  --fly-col: min(100vw - 32px, 64rem);
+  --fly-gap: 28px;                          /* top-hung copy: this far under the header bar (fly-world.ts gap) */
+  position: relative; margin-top: calc(-1 * var(--fly-pull)); background: var(--bg);
+}
+@media (max-width: 720px) { .st-hero.fly { --fly-pull: 68px; } }
+@media (max-width: 699.98px), (max-aspect-ratio: 1/1) { .st-hero.fly { --fly-gap: 20px; } }
+@media (max-width: 699.98px), (max-aspect-ratio: 1/1) { .st-hero.fly .fly-st { --yy: var(--y-n, 0); } }
+
+/* ---- the stage: art (poster, then the canvas) and the copy layer ---- */
+.fly .fly-stage { position: relative; }
+.fly .fly-art { display: none; }
+.fly .fly-poster img, .fly .fly-still img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; object-fit: contain; }
+.fly .fly-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .45s var(--ease); }
+.fly[data-gl] .fly-canvas { opacity: 1; }
+
+/* ---- stacked stills: one screen per station, its copy where the flight holds it (--y: fly-world.ts labelY) ---- */
+.fly .fly-st { --yy: var(--y, 0); position: relative; display: grid; place-items: center; min-height: 100vh; min-height: 100svh; padding: 96px 16px; overflow: hidden; }
+.fly .fly-still { position: absolute; inset: 0; }
+.fly .fly-copy { position: relative; width: var(--fly-col); text-align: center; translate: 0 calc(var(--yy) * -50svh); }
+.fly .fly-chip { display: none; }
+.fly .fly-st[data-top] { align-items: start; padding-top: calc(var(--fly-pull) + var(--fly-gap)); }
+.fly .fly-st[data-top] .fly-copy { translate: none; }
+
+/* ---- the runway: the stage is pinned, the stations' copy stacks in it (only station 0 shows until the engine runs).
+   Its height is the scroll budget (fly-plan.ts BUDGET, inline as --fly-run-w / -n) plus the stage itself. ---- */
+.fly.is-live { height: calc((var(--fly-run-w) + 1) * 100vh); height: calc((var(--fly-run-w) + 1) * 100svh); }
+@media (max-width: 699.98px), (max-aspect-ratio: 1/1) {
+  .fly.is-live { height: calc((var(--fly-run-n) + 1) * 100vh); height: calc((var(--fly-run-n) + 1) * 100svh); }
+}
+.fly.is-live .fly-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.fly.is-live .fly-art { display: block; position: absolute; inset: 0; }
+.fly.is-live .fly-view { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.fly.is-live .fly-cam { position: absolute; inset: 0; }
+.fly.is-live .fly-st { position: absolute; left: 50%; top: calc(50% - var(--yy) * 50%); width: var(--fly-col); min-height: 0; padding: 0;
+  display: block; overflow: visible; transform: translate(-50%, -50%); opacity: 0; }
+.fly.is-live .fly-st[data-top] { top: calc(var(--fly-pull) + var(--fly-gap)); transform: translate(-50%, 0); padding: 0; }
+.fly.is-live .fly-st[data-fly-st="0"] { opacity: 1; }
+.fly.is-live .fly-still { display: none; }
+.fly.is-live .fly-copy { translate: none; width: auto; }
+/* the 3D layer (vendor/dom-on-3d.js): the camera element keeps the stage's box (its transform origin is the centre, as
+   in three's CSS3DRenderer); the labels hang from its top-left corner */
+.fly[data-3d] .fly-cam { transform-style: preserve-3d; }
+.fly[data-3d] .fly-st, .fly.is-live[data-3d] .fly-st[data-top] { left: 0; top: 0; backface-visibility: hidden; will-change: transform, opacity; }
+.fly[data-3d] .fly-chip { display: block; position: absolute; left: 0; top: 0; opacity: 0; backface-visibility: hidden; }
+.fly[data-bake] .fly-st, .fly[data-bake] .fly-rail { visibility: hidden; }
+
+/* ---- copy ---- */
+/* type follows the scene's contain rule (fly-world.ts fovFor): by width up to the reference aspect, by height past it */
+.fly .fly-h1 { margin: 0 auto; max-width: 17ch; font-size: clamp(2.25rem, min(5.4vw, 8.64svh), 5.5rem); line-height: 1; letter-spacing: -0.035em; text-wrap: balance; }
+.fly h2 { margin: 0 auto; max-width: 19ch; font-size: clamp(1.75rem, min(3.9vw, 6.24svh), 3.875rem); line-height: 1.04; text-wrap: balance; }
+.fly .fly-line { margin: 1.25rem auto 0; max-width: 62ch; font: 450 .9375rem/1.5 var(--mono); color: var(--ink-2); text-wrap: balance; }
+.fly .fly-ref { color: var(--refute); font-weight: 600; white-space: nowrap; }
+.fly .fly-ref i { font-style: normal; font-size: .85em; }
+.fly .fly-ctas { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 24px; margin-top: 1.75rem; }
+.fly .fly-quiet { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-weight: 600;
+  text-decoration: underline; text-decoration-color: var(--rule); text-decoration-thickness: 1px; text-underline-offset: 5px;
+  transition: color var(--dur) var(--ease), text-decoration-color var(--dur) var(--ease); }
+.fly .fly-quiet:hover, .fly .fly-quiet:focus-visible { color: var(--accent-hover); text-decoration-color: currentColor; }
+/* the matrix and the plan: their copy sits over a picture that needs the room, so it runs wider and smaller */
+.fly .fly-st[data-fly-st="3"] h2, .fly .fly-st[data-fly-st="4"] h2 { max-width: 25ch; font-size: clamp(1.5rem, min(3.1vw, 4.96svh), 3rem); }
+/* the door: its copy sits on a paper slip over the workbench screen (an index card on the desk) */
+.fly .fly-st[data-fly-st="5"] .fly-copy { width: min(var(--fly-col), 40rem); margin-inline: auto; padding: 32px 36px 28px; background: var(--panel);
+  border: 1px solid var(--rule); border-radius: 14px; box-shadow: 0 1px 2px rgb(18 26 44 / .06), 0 18px 40px -18px rgb(18 26 44 / .28); }
+.fly .fly-st[data-fly-st="5"] h2 { font-size: clamp(1.75rem, 2.6vw, 2.5rem); max-width: 20ch; }
+/* the refute mark riding its cover at the line-up: shape + word, carmine on paper (never colour alone, no tint) */
+.fly .fly-chip { padding: 3px 8px; border: 1px solid var(--refute); border-radius: 4px; background: var(--panel); color: var(--refute);
+  font: 600 .75rem/1.2 var(--font); white-space: nowrap; pointer-events: none; }
+.fly .fly-chip i { font-style: normal; font-size: .85em; }
+
+/* ---- chapter rail (scroll-chapters: per-chapter progress + one Pause motion control) ---- */
+/* a glass bar matching the header's (mark/vendor/glass.css, near-opaque): the covers and the screen pass under it, never
+   under its words. Its box is fly-world.ts railPx (the door's screen clears it). */
+.fly .fly-rail { position: sticky; bottom: 12px; z-index: 2; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+  width: min(100% - 2 * var(--st-gutter), var(--st-max)); height: 52px; margin: 0 auto 12px; padding: 0 16px 6px 10px; border-radius: 14px;
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  box-shadow: inset 1px 1px 0 color-mix(in srgb, var(--panel) 70%, transparent), 0 6px 16px -8px color-mix(in srgb, var(--ink) 16%, transparent),
+    0 0 0 .5px color-mix(in srgb, var(--ink) 12%, transparent); }
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .fly .fly-rail { background: color-mix(in srgb, var(--bg) 94%, transparent); -webkit-backdrop-filter: blur(12px) saturate(150%); backdrop-filter: blur(12px) saturate(150%); }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .fly .fly-rail { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg); box-shadow: 0 0 0 1px var(--rule); }
+}
+.fly.is-live .fly-rail { position: absolute; left: 0; right: 0; bottom: 12px; margin: 0 auto; }
+.fly .fly-rail ol { display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.fly .fly-rail ol button { display: grid; align-items: baseline; min-height: 44px; padding: 10px 6px 0;
+  border: 0; background: none; color: var(--mute); text-align: left; font: 500 .75rem/1 var(--mono); transition: color var(--dur) var(--ease); }
+.fly .fly-rail-name { font: 500 .8125rem/1 var(--font); }
+.fly .fly-rail-bar { display: block; width: 100%; min-width: 72px; height: 2px; margin-top: 9px; background: var(--rule-soft); overflow: hidden; }
+.fly .fly-rail-bar b { display: block; width: 100%; height: 100%; background: var(--ink-2); transform-origin: 0 50%; transform: scaleX(0); }
+.fly .fly-rail ol button[aria-current], .fly .fly-rail ol button:hover, .fly .fly-rail ol button:focus-visible { color: var(--ink); }
+.fly .fly-rail-now { display: none; margin-right: auto; padding-bottom: 6px; font: 500 .8125rem/1 var(--font); color: var(--ink); }
+.fly .fly-pause { min-height: 44px; white-space: nowrap; padding: 0 2px; border: 0; background: none; color: var(--mute); font: 500 .8125rem/1 var(--font);
+  text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 4px; transition: color var(--dur) var(--ease), text-decoration-color var(--dur) var(--ease); }
+.fly .fly-pause:hover, .fly .fly-pause:focus-visible { color: var(--ink); text-decoration-color: currentColor; }
+
+/* ---- 390 px: its own composition (fewer covers, a smaller ring above the copy; fly-world.ts LAYOUTS.narrow) ---- */
+@media (max-width: 699.98px), (max-aspect-ratio: 1/1) {
+  .st-hero.fly { --fly-col: calc(100vw - 32px); }
+  .fly .fly-h1 { font-size: clamp(2rem, min(10.6vw, 4.9svh), 3.5rem); max-width: 12ch; }
+  .fly h2, .fly .fly-st[data-fly-st="3"] h2, .fly .fly-st[data-fly-st="4"] h2 { font-size: clamp(1.5rem, min(8vw, 3.7svh), 2.5rem); max-width: 14ch; }
+  .fly .fly-st[data-fly-st="4"] h2 { max-width: 16ch; }
+  .fly .fly-line { font-size: .8125rem; margin-top: 1rem; max-width: 34ch; }
+  .fly .fly-st[data-fly-st="5"] .fly-copy { padding: 24px 20px 20px; }
+  .fly .fly-st[data-fly-st="5"] h2 { font-size: 1.625rem; }
+  .fly .fly-rail { width: calc(100% - 24px); bottom: 8px; margin-bottom: 8px; padding: 0 10px 4px 8px; gap: 8px; }
+  .fly.is-live .fly-rail { bottom: 8px; }
+  .fly .fly-rail ol button { padding-inline: 3px; }
+  .fly .fly-rail-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .fly .fly-rail-bar { min-width: 22px; }
+  .fly .fly-rail-now { display: block; padding-bottom: 0; line-height: 44px; white-space: nowrap; }
+}
+/* 389 px and under: the bars narrow and the control reads "Pause" (its name stays "Pause motion"), so the longest
+   chapter name and "Resume" still fit inside the bar at 320 */
+@media (max-width: 389.98px) {
+  .fly .fly-rail-bar { min-width: 16px; }
+  .fly .fly-pause-x { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fly .fly-canvas, .fly .fly-quiet, .fly .fly-rail ol button, .fly .fly-pause { transition: none; }
+}

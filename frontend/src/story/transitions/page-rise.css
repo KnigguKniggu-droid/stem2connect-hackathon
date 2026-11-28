@@ -1,0 +1,47 @@
+/* page-rise (William's own earlier work, re-dressed for Next 16 + React <ViewTransition>).
+   The new page rises over the old one, which dims to 30%. One phase, 1 s, cubic-bezier(.1,.9,.2,1) (Studio Loop, E12).
+   Two engines, same picture:
+   - App Router changes (Link, router.push, and Back/Forward, which PageRise.tsx hands to React as a transition):
+     React names the leaving page .pr-dim and the arriving page .pr-rise. Those are element snapshots, so the rise is
+     100vh, not 100% (a page is taller than the screen), and the rising image is clipped to the screen it will fill.
+   - Full page loads between our own pages (the workbench brand link is a plain <a href="/">): cross-document view
+     transitions on the root, typed pr-doc so these root rules never touch the React ones (the template's engine 1). */
+
+/* the sheet: opaque and at least one screen tall, so a short page never lets the dimmed one show through */
+.pr-view { background: var(--bg); min-height: 100svh; }
+
+/* nothing is locked while a page rises: pointer and wheel go to the live page underneath */
+::view-transition { pointer-events: none; }
+
+/* ---- engine 1: same-document, React <ViewTransition> enter / exit classes ---- */
+::view-transition-old(.pr-dim) { animation: pr-dim 1s cubic-bezier(.1, .9, .2, 1) both; }
+/* the rising sheet is the screen the new page will fill (--pr-y: its scroll offset at the commit, from PageRise.tsx),
+   so it rises with a clean top edge over the dimmed page instead of the whole long page sliding up */
+::view-transition-new(.pr-rise) { animation: pr-rise 1s cubic-bezier(.1, .9, .2, 1) both;
+  clip-path: inset(var(--pr-y, 0px) 0 max(0px, calc(100% - var(--pr-y, 0px) - 100vh)) 0); }
+@keyframes pr-dim { to { filter: brightness(.3); } }
+@keyframes pr-rise { from { transform: translateY(100vh); } }
+
+/* the header holds: named only while <html data-pr-hold> says both pages carry the story header (/ and /studies) */
+:root[data-pr-hold] .st-mark { view-transition-name: pr-hold; }
+/* a snapshot has no backdrop blur, so the held bar is made near-solid for the change (else the dim shows through) */
+:root[data-pr-hold] .st-mark .glass { background: color-mix(in srgb, var(--bg) 96%, transparent); }
+::view-transition-group(pr-hold) { animation: none; z-index: 2; }
+::view-transition-old(pr-hold) { display: none; }
+::view-transition-new(pr-hold) { animation: none; }
+
+/* ---- engine 2: the root, for full loads between our pages (Chromium 126+, Safari 18.2+) ---- */
+@view-transition { navigation: auto; types: pr-doc; }
+:root:active-view-transition-type(pr-doc)::view-transition-old(root) { animation: pr-dim 1s cubic-bezier(.1, .9, .2, 1) both; }
+:root:active-view-transition-type(pr-doc)::view-transition-new(root) { animation: pr-rise-root 1s cubic-bezier(.1, .9, .2, 1) both; }
+@keyframes pr-rise-root { from { transform: translateY(100%); } }
+
+/* reduced motion: no rise, no dim, a 0.15 s cross-fade (both engines) */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(.pr-dim) { animation: pr-out .15s linear both; }
+  ::view-transition-new(.pr-rise) { animation: pr-in .15s linear both; }
+  :root:active-view-transition-type(pr-doc)::view-transition-old(root) { animation: pr-out .15s linear both; }
+  :root:active-view-transition-type(pr-doc)::view-transition-new(root) { animation: pr-in .15s linear both; }
+}
+@keyframes pr-out { to { opacity: 0; } }
+@keyframes pr-in { from { opacity: 0; } }

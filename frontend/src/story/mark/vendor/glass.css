@@ -1,0 +1,33 @@
+/* Vendor copy of William's own earlier work, scoped under .st-mark, frosted base only (no lens.js: the
+   skill keeps refraction off text-bearing glass and off large panes). Re-dressed with the palette tokens: every
+   white and black of the template is a color-mix of --panel or --ink, the tint is --bg. Glass on the nav bar only;
+   only the primary action (the CTA) is tinted. */
+.st-mark .glass {
+  position: relative; isolation: isolate;
+  background: color-mix(in srgb, var(--bg) 94%, transparent);              /* no backdrop-filter: near-opaque */
+  box-shadow:
+    inset 1px 1px 0 color-mix(in srgb, var(--panel) 70%, transparent),     /* lit rim on the light's side */
+    inset -1px -1px 0 color-mix(in srgb, var(--panel) 12%, transparent),   /* the far rim, barely there */
+    inset 0 -10px 22px -12px color-mix(in srgb, var(--ink) 7%, transparent), /* thickness: shade inside the lower edge */
+    0 6px 16px -8px color-mix(in srgb, var(--ink) 16%, transparent),       /* contact shadow under the pane */
+    0 0 0 .5px color-mix(in srgb, var(--ink) 12%, transparent);            /* hairline so it holds on the ground */
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .st-mark .glass {
+    background: color-mix(in srgb, var(--bg) 66%, transparent);            /* "regular": text holds over any content */
+    -webkit-backdrop-filter: blur(12px) saturate(150%);
+            backdrop-filter: blur(12px) saturate(150%);
+  }
+}
+/* specular: a soft highlight from the same top-left light, strongest at the rim */
+.st-mark .glass::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; /* [ours] under the content: it washed over the mark */
+  background: linear-gradient(135deg, color-mix(in srgb, var(--panel) 40%, transparent), transparent 38%);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 10px), #000); mask: radial-gradient(farthest-side, transparent calc(100% - 10px), #000);
+  opacity: .7;
+}
+/* off-switches: Safari has no prefers-reduced-transparency, so prefers-contrast is the second trigger */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .st-mark .glass { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg); box-shadow: 0 0 0 1px var(--rule); }
+  .st-mark .glass::after { display: none; }
+}

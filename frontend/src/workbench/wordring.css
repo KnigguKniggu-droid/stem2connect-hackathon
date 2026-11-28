@@ -1,0 +1,19 @@
+/* I5-C7 word-ring wait (WordRing.tsx). Operate-sized (≤ 280 px), tokens from workbench.css :root only.
+   From the template's style.css only the ring stage survives (.rings → .wordring__canvas); its loader overlay, counter,
+   skip button, 14 s safety and page styles are not used. Prefix wordring__ (the workbench already owns .st-*). */
+.wordring { display: grid; justify-items: center; gap: 4px; width: min(280px, 100%); margin-inline: auto; color: var(--ink); }
+.wordring__stage { position: relative; width: 100%; aspect-ratio: 7 / 4; }
+.wordring__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 400ms var(--ease); }
+.wordring__stage.is-live .wordring__canvas { opacity: 1; }
+.wordring__poster { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transition: opacity 400ms var(--ease); }
+.wordring__stage.is-live .wordring__poster { opacity: 0; }
+.wordring__rim { fill: none; stroke: var(--rule); stroke-width: 1; }
+/* the words knock the back rims out behind them (halo in the pane colour), as the front band covers the far side */
+.wordring__p-outer, .wordring__p-inner { paint-order: stroke; stroke: var(--panel); stroke-linejoin: round; }
+.wordring__p-outer { font: 600 23px/1 var(--font); letter-spacing: -.015em; fill: var(--ink); stroke-width: 5px; }
+.wordring__p-inner { font: 400 11.5px/1 var(--mono); fill: var(--ink-2); stroke-width: 4px; }
+.wordring__note { color: var(--mute); font-size: var(--t-label); text-align: center; margin-top: 2px; }
+.wordring__time { color: var(--ink-2); font: 400 var(--t-label)/1.4 var(--mono); text-align: center; }
+.wordring__num { font-variant-numeric: tabular-nums lining-nums; }
+.wordring__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .wordring__canvas, .wordring__poster { transition: none; } }

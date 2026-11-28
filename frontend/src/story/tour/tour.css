@@ -1,0 +1,150 @@
+/* "How it works" (ui-morph, scroll tour): the section and the seven faces the shape takes. Every selector sits under
+   .st-tour, and the faces use `ut-` names so the workbench's global classes (.quote, .cell, .status, .switch, .code…)
+   and their tinted fills never apply here. Colours are the shared tokens only. No highlighter: no fill behind any text;
+   stance and status read by colour, shape and a hairline; source-matched words carry a 3 px blue margin rule. */
+
+.st-tour h2 { margin: 0; max-width: 12ch; font-size: var(--st-head, clamp(2.25rem, 5.2vw, 4.5rem)); }
+.st-tour .st-tour-note { margin: 20px 0 0; max-width: 34ch; font-size: var(--st-text-l, 1.25rem); line-height: 1.45; color: var(--ink-2); }
+.st-tour .st-tour-um { margin-top: clamp(8px, 2vh, 24px); }
+/* wide: mirrored against the hero (copy left, field right): the stage leads on the left, the step's line reads on the
+   right (skill rule 5: one skeleton everywhere reads as a template). Phone keeps the copy above the stage. */
+@media (min-width: 761px) {
+  .st-tour .um[data-mode="scroll"] .um-pin { grid-template-columns: minmax(0, 1.38fr) minmax(0, .62fr); }
+  .st-tour .um[data-mode="scroll"] .um-stage { grid-column: 1; grid-row: 1; }
+  .st-tour .um[data-mode="scroll"] .um-copy { grid-column: 2; grid-row: 1; }
+}
+:where(.st-tour .um-layer) :where(p, blockquote, ol) { margin: 0; padding: 0; }   /* zero specificity: the faces set their own */
+.st-tour .um-layer i { font-style: normal; }
+
+/* stance and tone colours (text only, never a fill) */
+.st-tour .ut-s-supports { color: var(--support); }
+.st-tour .ut-s-refutes { color: var(--refute); }
+.st-tour .ut-s-limitation { color: var(--limit); }
+.st-tour .ut-s-context, .st-tour .ut-s-mixed, .st-tour .ut-s-other { color: var(--ink-2); }
+.st-tour .ut-t-refute { color: var(--refute); }
+.st-tour .ut-t-support { color: var(--support); }
+.st-tour .ut-t-limit { color: var(--limit); }
+.st-tour .ut-t-neutral { color: var(--ink-2); }
+
+/* 1a. the workbench itself (Evidence view), the capture the hero hands over; the camera pushes toward its "Change question" button, which opens the Ask form */
+.st-tour .ut-bench { position: absolute; inset: 0; overflow: hidden; }
+.st-tour .ut-bench-img { display: block; width: 100%; height: 100%; transform-origin: 92.6% 12.7%; user-select: none; }
+.st-tour .ut-bench-aim { position: absolute; left: 88.0%; top: 10.4%; width: 9.2%; height: 4.4%; }
+
+/* 1. the claim form */
+.st-tour .ut-claim { display: grid; gap: 12px; padding: 22px; }
+.st-tour .ut-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; padding: 2px; border: 1px solid var(--rule); border-radius: 6px; background: var(--sunk); }
+.st-tour .ut-seg { position: relative; }
+.st-tour .ut-seg span { position: relative; display: grid; place-items: center; min-height: 34px; padding: 0 6px; border-radius: 4px; font: 520 13px/1.2 var(--font); color: var(--mute); text-align: center; }
+.st-tour .ut-seg .is-on { color: var(--ink); }
+/* the selected segment's card, moved by transform between segments (pitch = one segment + the 2 px gap) */
+.st-tour .ut-seg-ind { position: absolute; left: 2px; top: 2px; bottom: 2px; width: calc((100% - 8px) / 3); border-radius: 4px; background: var(--panel);
+  box-shadow: 0 0 0 1px var(--rule); transform-origin: 0 50%; }
+.st-tour .ut-label { margin-top: 4px; font: 500 13.5px/1.3 var(--font); color: var(--ink-2); }
+.st-tour .ut-field { --foc: 0; padding: 12px 14px; border: 1px solid color-mix(in oklab, var(--accent) calc(var(--foc) * 100%), var(--rule)); border-radius: 6px; background: var(--panel);
+  box-shadow: 0 0 0 calc(var(--foc) * 1px) var(--accent); font: 450 17px/1.5 var(--font); color: var(--ink); text-wrap: pretty; }   /* --foc: the cursor's click (states.js) */
+.st-tour .ut-submit { --press: 0; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; margin-top: 2px; border-radius: 6px;
+  background: color-mix(in oklab, var(--accent-hover) calc(var(--press) * 100%), var(--accent)); color: var(--accent-ink);
+  font: 560 15px/1 var(--font); transform: translateY(calc(var(--press) * 1px)); }
+
+/* 2. the search wait */
+.st-tour .ut-search { display: grid; gap: 9px; justify-items: center; padding: 22px 30px; text-align: center; }
+.st-tour .ut-search-top { display: flex; align-items: center; gap: 12px; font: 600 23px/1.1 var(--font); letter-spacing: -.015em; }
+.st-tour .ut-search-line { max-width: 34ch; font: 450 14.5px/1.45 var(--font); opacity: .84; text-wrap: balance; }
+.st-tour .ut-src { display: inline-block; }
+
+/* 3. the findings × studies matrix */
+.st-tour .ut-mx { font: 450 13px/1.3 var(--font); }
+.st-tour .ut-mx-head, .st-tour .ut-mx-row { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(var(--cols, 4), minmax(0, 1fr)); }
+.st-tour .ut-mx-head { background: var(--sunk); border-bottom: 1px solid var(--rule); }
+.st-tour .ut-mx-head > span { padding: 11px 10px; font-weight: 520; color: var(--ink-2); }
+.st-tour .ut-mx-head > .ut-mx-corner { padding-left: 14px; color: var(--mute); box-shadow: inset -2px 0 0 var(--ochre); }
+.st-tour .ut-mx-row { border-bottom: 1px solid var(--rule-soft); }
+.st-tour .ut-mx-rh { display: grid; gap: 6px; align-content: start; padding: 11px 12px 12px 14px; box-shadow: inset -2px 0 0 var(--ochre); }
+.st-tour .ut-chip { display: inline-flex; align-items: center; gap: 5px; width: fit-content; padding: 1px 8px; border: 1px solid color-mix(in oklab, currentColor 40%, transparent);
+  border-radius: 99px; font: 600 12px/1.5 var(--font); }
+.st-tour .ut-chip i { font-size: 9px; letter-spacing: -1px; }
+.st-tour .ut-mx-dim { font: 600 14px/1.3 var(--font); color: var(--ink); text-wrap: pretty; }
+.st-tour .ut-c { --hov: 0; --press: 0; position: relative; align-self: start; display: flex; align-items: center; gap: 5px; min-height: 36px; margin: 8px 5px; padding: 0 8px; border-radius: 4px;
+  border: 1px solid color-mix(in oklab, currentColor calc(22% + var(--hov) * 60%), transparent); font: 560 12.5px/1 var(--font); transform: translateY(calc(var(--press) * 1px)); }
+.st-tour .ut-c i { font-size: 10.5px; }
+.st-tour .ut-c-ok { margin-left: auto; color: var(--accent); }
+.st-tour .ut-c-n { position: absolute; top: 2px; right: 4px; font: 500 10px/1 var(--font); color: var(--mute); }
+.st-tour .ut-c-empty { justify-content: center; border-color: transparent; color: var(--rule); }
+.st-tour .ut-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 11px 14px 12px; font: 500 12.5px/1.3 var(--font); color: var(--mute); }   /* ≥ 12 px as rendered at 390 */
+.st-tour .ut-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.st-tour .ut-legend i { font-size: 10px; }
+/* phone: the finding goes above its four cells; cells keep the mark and the check, the word goes to the legend */
+.st-tour .ut-mx.ut-narrow .ut-mx-head, .st-tour .ut-mx.ut-narrow .ut-mx-row { grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); }
+.st-tour .ut-mx.ut-narrow .ut-mx-corner { display: none; }
+.st-tour .ut-mx.ut-narrow .ut-mx-head > span { padding: 9px 2px; font-size: 12px; text-align: center; hyphens: manual; }
+.st-tour .ut-mx.ut-narrow .ut-mx-rh { grid-column: 1 / -1; gap: 4px; padding: 10px 12px 0 14px; box-shadow: inset 2px 0 0 var(--ochre); }
+.st-tour .ut-mx.ut-narrow .ut-c { justify-content: center; min-height: 32px; margin: 6px 3px 8px; padding: 0 6px; }
+.st-tour .ut-mx.ut-narrow .ut-c-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.st-tour .ut-mx.ut-narrow .ut-c-ok { margin-left: 2px; }
+.st-tour .ut-mx.ut-narrow .ut-legend { padding: 10px 12px 12px; gap: 6px 12px; }
+
+/* 4. the quote, found in its source */
+.st-tour .ut-q { display: grid; gap: 6px; padding: 20px 22px 18px; }
+.st-tour .ut-q-paper { font: 600 15px/1.35 var(--font); color: var(--ink); text-wrap: pretty; }
+.st-tour .ut-q-meta { font: 450 12.5px/1.3 var(--font); color: var(--mute); }
+.st-tour .ut-q-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 8px; }
+.st-tour .ut-stance, .st-tour .ut-verified { display: inline-flex; align-items: center; gap: 5px; font: 600 12.5px/1.3 var(--font); }
+.st-tour .ut-stance i { font-size: 10.5px; }
+.st-tour .ut-verified { color: var(--accent); }
+.st-tour .ut-q-text { position: relative; margin: 4px 0 6px; padding-left: 16px; font: 450 19px/1.45 var(--font); color: var(--ink); text-wrap: pretty; }
+.st-tour .ut-rule { position: absolute; left: 0; top: 0; bottom: 0; width: 3px; border-radius: 1.5px; background: var(--accent); transform-origin: 50% 0; }
+.st-tour .ut-q-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.st-tour .ut-loc { display: inline-flex; align-items: center; gap: 3px; font: 400 13px/1.3 var(--mono); color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.st-tour .ut-copy { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 11px; border: 1px solid var(--rule); border-radius: 6px; font: 520 12.5px/1 var(--font); color: var(--ink-2); }
+
+/* 5. the ranked risks and the switch */
+.st-tour .ut-rk { display: grid; gap: 12px; padding: 18px; }
+.st-tour .ut-rk-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.st-tour .ut-rk-head b { font: 600 13.5px/1.3 var(--font); color: var(--ink); }
+.st-tour .ut-swap { display: inline-grid; }
+.st-tour .ut-swap > span { grid-area: 1 / 1; }
+.st-tour .ut-rk-head .ut-swap { font: 450 12.5px/1.3 var(--font); color: var(--mute); }
+.st-tour .ut-rk-list { display: grid; gap: 8px; list-style: none; }
+.st-tour .ut-rk-row { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 8px 12px;
+  padding: 11px 12px 11px 15px; border: 1px solid var(--rule); border-radius: 6px; background: var(--panel); overflow: hidden; }
+.st-tour .ut-rk-row.is-on { border-color: color-mix(in oklab, var(--accent) 30%, var(--rule)); }
+.st-tour .ut-rk-rule { position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); transform: scaleY(0); transform-origin: 50% 0; }
+.st-tour .ut-rk-row.is-on .ut-rk-rule { transform: scaleY(1); }
+.st-tour .ut-rk-n { display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--rule); border-radius: 50%; font: 600 12px/1 var(--font); font-variant-numeric: tabular-nums; }
+.st-tour .ut-rk-body { display: grid; gap: 3px; min-width: 0; }
+.st-tour .ut-sev { display: inline-flex; align-items: center; gap: 5px; font: 600 12px/1.3 var(--font); }
+.st-tour .ut-sev i { letter-spacing: -1px; }
+.st-tour .ut-sev-high { color: var(--refute); }
+.st-tour .ut-sev-medium { color: var(--limit); }
+.st-tour .ut-sev-low { color: var(--ink-2); }
+.st-tour .ut-rk-body b { font: 600 14.5px/1.3 var(--font); color: var(--ink); text-wrap: pretty; }
+.st-tour .ut-sw-wrap { display: flex; align-items: center; gap: 9px; }
+.st-tour .ut-sw { --m: 0; position: relative; flex: none; width: 42px; height: 26px; border-radius: 99px; background: color-mix(in oklab, var(--accent) calc(var(--m) * 100%), var(--rule)); }
+.st-tour .ut-sw.is-on { --m: 1; }
+.st-tour .ut-knob { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 10px; background: var(--panel); }
+.st-tour .ut-sw.is-on .ut-knob { left: 19px; }
+.st-tour .ut-rk-row.is-flip .ut-knob { left: 3px; }   /* the flipping knob moves by transform (states.js) */
+.st-tour .ut-sw-l { min-width: 6.6em; font: 520 12.5px/1.2 var(--font); color: var(--ink); }
+.st-tour .ut-rk.ut-narrow .ut-rk-row { grid-template-columns: 24px minmax(0, 1fr); align-items: start; }
+.st-tour .ut-rk.ut-narrow .ut-sw-wrap { grid-column: 2; }
+
+/* 6. the Python starter: added lines carry "+" and a blue rule, no tinted band */
+.st-tour .ut-code-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding: 15px 16px 10px; }
+.st-tour .ut-file { font: 400 13px/1.3 var(--mono); color: var(--ink); overflow-wrap: anywhere; }
+.st-tour .ut-code-hint { font: 500 12.5px/1.3 var(--font); color: var(--mute); justify-items: end; }
+.st-tour .ut-code-body { margin: 0 14px 14px; padding: 6px 0; border: 1px solid var(--rule); border-radius: 6px; background: var(--sunk); overflow: hidden;
+  font: 400 13px/1.7 var(--mono); color: var(--ink); }
+.st-tour .ut-ln { position: relative; display: grid; grid-template-columns: 30px max-content minmax(0, 1fr); gap: 12px; padding-right: 12px; white-space: pre; }
+.st-tour .ut-ln-no { text-align: right; color: color-mix(in oklab, var(--mute) 75%, var(--sunk)); }
+.st-tour .ut-ln-rule { display: none; position: absolute; left: 0; top: 2px; bottom: 2px; width: 3px; background: var(--accent); transform-origin: 50% 0; }
+.st-tour .ut-ln.is-add .ut-ln-rule { display: block; }
+.st-tour .ut-ln.is-add .ut-ln-no { color: var(--accent); }
+.st-tour .ut-ln-tag { justify-self: end; align-self: center; font: 600 10.5px/1 var(--font); color: var(--accent); }
+.st-tour .ut-code.ut-narrow .ut-ln { grid-template-columns: 22px max-content; gap: 10px; }
+.st-tour .ut-code.ut-narrow .ut-ln-tag { display: none; }
+
+/* 7. the finish: Download .py and its sha256 line */
+.st-tour .ut-dl { display: grid; justify-items: center; gap: 8px; padding: 22px 28px; text-align: center; }
+.st-tour .ut-dl-btn { display: flex; align-items: center; gap: 10px; font: 600 22px/1.1 var(--font); letter-spacing: -.01em; }
+.st-tour .ut-dl-hash { font: 400 13px/1.3 var(--mono); opacity: .82; overflow-wrap: anywhere; }

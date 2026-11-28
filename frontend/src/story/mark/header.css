@@ -1,0 +1,74 @@
+/* Story header: wordmark + the I5-G28 stance mark + the one filled CTA, on a sticky frosted bar.
+   Everything is scoped under .st-mark (story classes use st-; the workbench owns .st-supports/.st-refutes/… globally,
+   so none of those names are used here). Tokens come from workbench.css :root. */
+
+/* the sentinel for "above the fold": while any of the top half of the first screen shows, the mark may move */
+.st-mark-fold { position: absolute; top: 0; left: 0; width: 1px; height: 50svh; pointer-events: none; }
+
+.st-mark {
+  --pixel: 7px;                                   /* 7 × 7 cells = a 49 px mark (40–80 px band) */
+  --st-mark-pad: 12px;
+  position: sticky; top: 0; z-index: 40;
+  padding: 12px var(--st-gutter) 0;
+  pointer-events: none;                           /* the strip around the floating bar lets clicks through */
+}
+.st-mark__bar {
+  pointer-events: auto;
+  width: min(100%, var(--st-max)); margin-inline: auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  min-height: 72px; padding: var(--st-mark-pad) var(--st-mark-pad) var(--st-mark-pad) 10px;
+  border-radius: calc(var(--r) + var(--st-mark-pad));   /* concentric with the CTA inside it */
+}
+.st-mark__lockup { display: flex; align-items: center; gap: 6px; min-width: 0; }
+
+/* the mark: a real button (the template's Pause, folded into the mark) with a 56 px hit area */
+.st-mark__glyph {
+  position: relative; flex: none; display: grid; place-items: center;
+  width: calc(var(--pixel) * 7 + 7px); height: calc(var(--pixel) * 7 + 7px);
+  padding: 0; border: 0; border-radius: var(--r); background: transparent; color: inherit;
+  transition: background-color var(--dur) var(--ease);
+}
+button.st-mark__glyph { cursor: pointer; }
+button.st-mark__glyph:hover, button.st-mark__glyph:focus-visible { background: color-mix(in srgb, var(--sunk) 80%, transparent); }
+button.st-mark__glyph:focus-visible { box-shadow: var(--focus); border-radius: var(--r); }
+
+.st-mark__word {
+  display: inline-flex; align-items: center; gap: .3em; min-height: 44px; padding: 0 8px; border-radius: var(--r);
+  color: var(--ink); text-decoration: none; white-space: nowrap;
+  font-size: 1.0625rem; line-height: 1.15; letter-spacing: -.01em;
+  transition: color var(--dur) var(--ease);
+}
+.st-mark__name { font-weight: 600; }
+.st-mark__event { font-weight: 450; color: var(--ink-2); transition: color var(--dur) var(--ease); }
+.st-mark .st-mark__word:hover, .st-mark .st-mark__word:focus-visible,
+.st-mark .st-mark__word:hover .st-mark__event, .st-mark .st-mark__word:focus-visible .st-mark__event { color: var(--accent); }
+.st-mark .st-mark__word:focus-visible { box-shadow: var(--focus); border-radius: var(--r); }
+
+.st-mark .st-mark__cta { flex: none; white-space: nowrap; }
+/* One filled CTA per screen: the header's is outlined so the hero's and the close's stay the loud one. */
+.st-mark .st-mark__cta { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.st-mark .st-mark__cta:hover, .st-mark .st-mark__cta:focus-visible { background: var(--accent-soft); color: var(--accent-hover); }
+.st-mark .st-mark__cta:focus-visible { box-shadow: inset 0 0 0 1.5px var(--accent), var(--focus); border-radius: var(--r); }
+.st-mark__cta-short { display: none; }
+
+.st-mark__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* 390 px: a two-line lockup beside a smaller mark, the bar closer to the edges, the CTA keeps its words */
+@media (max-width: 720px) {
+  .st-mark { --pixel: 6px; --st-mark-pad: 6px; padding: 8px 12px 0; }
+  .st-mark__bar { min-height: 60px; padding-left: 4px; gap: 8px; }
+  .st-mark__lockup { gap: 2px; }
+  .st-mark__glyph { width: 48px; height: 48px; }
+  .st-mark__word { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; padding: 0 6px; font-size: .9375rem; line-height: 1.12; }
+  .st-mark .st-mark__cta { padding: 0 14px; font-size: .9375rem; }
+}
+/* 320–379 px: the CTA says "Workbench" (its accessible name stays "Open the workbench"); measured: the long label
+   met the wordmark at 360 px and left 9 px at 375 */
+@media (max-width: 359px) { .st-mark { padding-inline: 8px; } }
+@media (max-width: 379px) {
+  .st-mark__cta-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .st-mark__cta-short { display: inline; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-mark__glyph, .st-mark__word, .st-mark__event { transition: none; }
+}

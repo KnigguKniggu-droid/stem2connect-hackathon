@@ -1,0 +1,513 @@
+{
+  "query_id": "preset-long-context",
+  "hypothesis": "A model that retrieves one item at 128K tokens can reliably perform every long-context task at 128K.",
+  "domain": "AI and computer systems",
+  "mode": "preset",
+  "stats": {
+    "papers_analyzed": 4,
+    "institutes_queried": [
+      "ACL Anthology",
+      "arXiv"
+    ],
+    "contradictions_found": 0,
+    "figures_audited": 0,
+    "anomalous_figures_flagged": 0
+  },
+  "papers": [
+    {
+      "paper_id": "arXiv:2404.06654v2",
+      "title": "RULER: What's the Real Context Size of Your Long-Context Language Models?",
+      "sources": [
+        "arXiv"
+      ],
+      "year": 2024,
+      "url": "https://arxiv.org/abs/2404.06654v2",
+      "pdf_url": "https://arxiv.org/pdf/2404.06654v2",
+      "doi": "",
+      "setup": {
+        "hardware": "",
+        "precision": "",
+        "dataset_or_workload": "13 synthetic long-context tasks",
+        "model": "gpt-4-1106-preview and other systems",
+        "metric": "Task scores and cross-task averages",
+        "context_length": "4K–128K tokens"
+      },
+      "setup_evidence": {},
+      "figures": [
+        {
+          "figure_id": "ruler-redraw-table3",
+          "image_url": "/static/presets/ruler-averages.png",
+          "caption": "Original redraw of RULER Table 3's GPT-4 cross-task scores. The source is a results table.",
+          "page": 6,
+          "locator": "PDF page 6",
+          "tm_audit": null
+        }
+      ],
+      "evidence": [
+        {
+          "paper_id": "arXiv:2404.06654v2",
+          "source_badge": "arXiv",
+          "stance": "CONTEXT",
+          "quote": "nearly perfect accuracy in the vanilla NIAH test",
+          "page": 1,
+          "locator": "PDF page 1",
+          "url": "https://arxiv.org/pdf/2404.06654v2#page=1",
+          "verified": true
+        },
+        {
+          "paper_id": "arXiv:2404.06654v2",
+          "source_badge": "arXiv",
+          "stance": "CONTEXT",
+          "quote": "to test behaviors beyond searching from context.",
+          "page": 1,
+          "locator": "PDF page 1",
+          "url": "https://arxiv.org/pdf/2404.06654v2#page=1",
+          "verified": true
+        }
+      ],
+      "findings": [
+        {
+          "kind": "CLAIM",
+          "summary": "The vanilla retrieval test produced near-perfect scores in the evaluation.",
+          "evidence": {
+            "paper_id": "arXiv:2404.06654v2",
+            "source_badge": "arXiv",
+            "stance": "CONTEXT",
+            "quote": "nearly perfect accuracy in the vanilla NIAH test",
+            "page": 1,
+            "locator": "PDF page 1",
+            "url": "https://arxiv.org/pdf/2404.06654v2#page=1",
+            "verified": true
+          }
+        },
+        {
+          "kind": "SETUP",
+          "summary": "The broader suite was designed to test tasks beyond retrieval.",
+          "evidence": {
+            "paper_id": "arXiv:2404.06654v2",
+            "source_badge": "arXiv",
+            "stance": "CONTEXT",
+            "quote": "to test behaviors beyond searching from context.",
+            "page": 1,
+            "locator": "PDF page 1",
+            "url": "https://arxiv.org/pdf/2404.06654v2#page=1",
+            "verified": true
+          }
+        }
+      ],
+      "provenance": "pdf"
+    },
+    {
+      "paper_id": "arXiv:2407.11963v3",
+      "title": "NeedleBench: Evaluating LLM Retrieval and Reasoning Across Varying Information Densities",
+      "sources": [
+        "arXiv"
+      ],
+      "year": 2025,
+      "url": "https://arxiv.org/abs/2407.11963v3",
+      "pdf_url": "https://arxiv.org/pdf/2407.11963v3",
+      "doi": "",
+      "setup": {
+        "hardware": "",
+        "precision": "",
+        "dataset_or_workload": "Single retrieval, multi-retrieval and multi-needle reasoning",
+        "model": "Qwen2.5 family and other systems",
+        "metric": "Overall score by task and language",
+        "context_length": "32K in Table 1"
+      },
+      "setup_evidence": {},
+      "figures": [
+        {
+          "figure_id": "needlebench-task-scores",
+          "image_url": "/static/presets/needlebench-task-scores.png",
+          "caption": "Original redraw. NeedleBench Table 1 | Qwen2.5-7B overall task scores",
+          "page": 7,
+          "locator": "PDF page 7",
+          "tm_audit": null
+        }
+      ],
+      "evidence": [
+        {
+          "paper_id": "arXiv:2407.11963v3",
+          "source_badge": "arXiv",
+          "stance": "REFUTES",
+          "quote": "the Multi-Needle Reasoning task presents a far greater challenge",
+          "page": 7,
+          "locator": "PDF page 7",
+          "url": "https://arxiv.org/pdf/2407.11963v3#page=7",
+          "verified": true
+        },
+        {
+          "paper_id": "arXiv:2407.11963v3",
+          "source_badge": "arXiv",
+          "stance": "CONTEXT",
+          "quote": "every sentence in the input context contains critical information directly related to the target question",
+          "page": 5,
+          "locator": "PDF page 5",
+          "url": "https://arxiv.org/pdf/2407.11963v3#page=5",
+          "verified": true
+        }
+      ],
+      "findings": [
+        {
+          "kind": "NEGATIVE_RESULT",
+          "summary": "At 32K, the study reports lower scores when models must reason across multiple needles.",
+          "evidence": {
+            "paper_id": "arXiv:2407.11963v3",
+            "source_badge": "arXiv",
+            "stance": "REFUTES",
+            "quote": "the Multi-Needle Reasoning task presents a far greater challenge",
+            "page": 7,
+            "locator": "PDF page 7",
+            "url": "https://arxiv.org/pdf/2407.11963v3#page=7",
+            "verified": true
+          }
+        },
+        {
+          "kind": "SETUP",
+          "summary": "The separate Ancestral Trace Challenge distributes relevant information throughout its synthetic input.",
+          "evidence": {
+            "paper_id": "arXiv:2407.11963v3",
+            "source_badge": "arXiv",
+            "stance": "CONTEXT",
+            "quote": "every sentence in the input context contains critical information directly related to the target question",
+            "page": 5,
+            "locator": "PDF page 5",
+            "url": "https://arxiv.org/pdf/2407.11963v3#page=5",
+            "verified": true
+          }
+        }
+      ],
+      "provenance": "pdf",
+      "source_provenance": [
+        {
+          "source": "arXiv",
+          "external_id": "https://arxiv.org/abs/2407.11963v3",
+          "url": "https://arxiv.org/abs/2407.11963v3",
+          "pdf_url": "https://arxiv.org/pdf/2407.11963v3",
+          "venue": "TMLR",
+          "license": "CC BY 4.0"
+        }
+      ]
+    },
+    {
+      "paper_id": "ACL:2024.tacl-1.9",
+      "title": "Lost in the Middle: How Language Models Use Long Contexts",
+      "sources": [
+        "ACL Anthology"
+      ],
+      "year": 2024,
+      "url": "https://aclanthology.org/2024.tacl-1.9/",
+      "pdf_url": "https://aclanthology.org/2024.tacl-1.9.pdf",
+      "doi": "",
+      "setup": {
+        "hardware": "",
+        "precision": "",
+        "dataset_or_workload": "Multi-document QA and key-value retrieval",
+        "model": "",
+        "metric": "Accuracy by evidence position and context length",
+        "context_length": ""
+      },
+      "setup_evidence": {},
+      "figures": [],
+      "evidence": [
+        {
+          "paper_id": "ACL:2024.tacl-1.9",
+          "source_badge": "ACL Anthology",
+          "stance": "LIMITATION",
+          "quote": "degrades when models must access relevant information in the middle of long contexts",
+          "page": 1,
+          "locator": "PDF page 1",
+          "url": "https://aclanthology.org/2024.tacl-1.9.pdf#page=1",
+          "verified": true
+        }
+      ],
+      "findings": [
+        {
+          "kind": "NEGATIVE_RESULT",
+          "summary": "The evaluated models performed worse when relevant information appeared in the middle.",
+          "evidence": {
+            "paper_id": "ACL:2024.tacl-1.9",
+            "source_badge": "ACL Anthology",
+            "stance": "LIMITATION",
+            "quote": "degrades when models must access relevant information in the middle of long contexts",
+            "page": 1,
+            "locator": "PDF page 1",
+            "url": "https://aclanthology.org/2024.tacl-1.9.pdf#page=1",
+            "verified": true
+          }
+        }
+      ],
+      "provenance": "pdf"
+    },
+    {
+      "paper_id": "ACL:2025.acl-long.183",
+      "title": "LongBench v2: Towards Deeper Understanding and Reasoning on Realistic Long-context Multitasks",
+      "sources": [
+        "ACL Anthology"
+      ],
+      "year": 2025,
+      "url": "https://aclanthology.org/2025.acl-long.183/",
+      "pdf_url": "https://aclanthology.org/2025.acl-long.183.pdf",
+      "doi": "",
+      "setup": {
+        "hardware": "",
+        "precision": "",
+        "dataset_or_workload": "503 long-context multiple-choice questions",
+        "model": "10 open-source and 9 proprietary models",
+        "metric": "Accuracy by task difficulty and length bin",
+        "context_length": ""
+      },
+      "setup_evidence": {},
+      "figures": [
+        {
+          "figure_id": "longbench-v2-difficulty",
+          "image_url": "/static/presets/longbench-v2-difficulty.png",
+          "caption": "Original redraw. LongBench v2 Table 2 | Qwen2.5-7B-Instruct zero-shot accuracy (%)",
+          "page": 7,
+          "locator": "PDF page 7",
+          "tm_audit": null
+        }
+      ],
+      "evidence": [
+        {
+          "paper_id": "ACL:2025.acl-long.183",
+          "source_badge": "ACL Anthology",
+          "stance": "LIMITATION",
+          "quote": "the distribution of tasks differs significantly across each length range",
+          "page": 7,
+          "locator": "PDF page 7",
+          "url": "https://aclanthology.org/2025.acl-long.183.pdf#page=7",
+          "verified": true
+        },
+        {
+          "paper_id": "ACL:2025.acl-long.183",
+          "source_badge": "ACL Anthology",
+          "stance": "LIMITATION",
+          "quote": "model achieves only 57.7% accuracy",
+          "page": 7,
+          "locator": "PDF page 7",
+          "url": "https://aclanthology.org/2025.acl-long.183.pdf#page=7",
+          "verified": true
+        }
+      ],
+      "findings": [
+        {
+          "kind": "LIMITATION",
+          "summary": "The length bins contain different mixes of tasks. A score change across bins cannot isolate the effect of length.",
+          "evidence": {
+            "paper_id": "ACL:2025.acl-long.183",
+            "source_badge": "ACL Anthology",
+            "stance": "LIMITATION",
+            "quote": "the distribution of tasks differs significantly across each length range",
+            "page": 7,
+            "locator": "PDF page 7",
+            "url": "https://aclanthology.org/2025.acl-long.183.pdf#page=7",
+            "verified": true
+          }
+        },
+        {
+          "kind": "NEGATIVE_RESULT",
+          "summary": "The study reports 57.7% accuracy for its best-performing model, o1-preview.",
+          "evidence": {
+            "paper_id": "ACL:2025.acl-long.183",
+            "source_badge": "ACL Anthology",
+            "stance": "LIMITATION",
+            "quote": "model achieves only 57.7% accuracy",
+            "page": 7,
+            "locator": "PDF page 7",
+            "url": "https://aclanthology.org/2025.acl-long.183.pdf#page=7",
+            "verified": true
+          }
+        }
+      ],
+      "provenance": "pdf"
+    }
+  ],
+  "synthesis_matrix": [
+    {
+      "dimension": "Single retrieval versus a broader task suite",
+      "status": "CONFOUNDED",
+      "consensus_summary": "RULER's GPT-4 reports 100.0 on vanilla retrieval and 81.2 across 13 tasks at 128K.",
+      "confounding_factor": "RULER compares different task mixes. NeedleBench also finds a gap between single retrieval and multi-needle reasoning at 32K with Qwen2.5-7B.",
+      "visual_audit_note": "",
+      "evidence": [
+        {
+          "paper_id": "arXiv:2404.06654v2",
+          "source_badge": "arXiv",
+          "stance": "CONTEXT",
+          "quote": "96.6 96.3 95.2 93.2 87.0 81.2",
+          "page": 6,
+          "locator": "PDF page 6",
+          "url": "https://arxiv.org/pdf/2404.06654v2#page=6",
+          "verified": true
+        },
+        {
+          "paper_id": "arXiv:2404.06654v2",
+          "source_badge": "arXiv",
+          "stance": "CONTEXT",
+          "quote": "GPT-4 128k 100.0 100.0 100.0 100.0 100.0 100.0 100.0",
+          "page": 21,
+          "locator": "PDF page 21",
+          "url": "https://arxiv.org/pdf/2404.06654v2#page=21",
+          "verified": true
+        },
+        {
+          "paper_id": "arXiv:2407.11963v3",
+          "source_badge": "arXiv",
+          "stance": "REFUTES",
+          "quote": "the Multi-Needle Reasoning task presents a far greater challenge",
+          "page": 7,
+          "locator": "PDF page 7",
+          "url": "https://arxiv.org/pdf/2407.11963v3#page=7",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "dimension": "What changes when prompts get longer",
+      "status": "CONFOUNDED",
+      "consensus_summary": "Lost in the Middle varies evidence position. LongBench v2 reports different task mixes across its length bins.",
+      "confounding_factor": "Input length, evidence position, and question mix can move independently.",
+      "visual_audit_note": "",
+      "evidence": [
+        {
+          "paper_id": "ACL:2024.tacl-1.9",
+          "source_badge": "ACL Anthology",
+          "stance": "LIMITATION",
+          "quote": "degrades when models must access relevant information in the middle of long contexts",
+          "page": 1,
+          "locator": "PDF page 1",
+          "url": "https://aclanthology.org/2024.tacl-1.9.pdf#page=1",
+          "verified": true
+        },
+        {
+          "paper_id": "ACL:2025.acl-long.183",
+          "source_badge": "ACL Anthology",
+          "stance": "LIMITATION",
+          "quote": "the distribution of tasks differs significantly across each length range",
+          "page": 7,
+          "locator": "PDF page 7",
+          "url": "https://aclanthology.org/2025.acl-long.183.pdf#page=7",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "dimension": "Distractor similarity under matched prompts",
+      "status": "UNTESTED",
+      "consensus_summary": "Use a local synthetic test to vary distractor names. This test adds a separate question.",
+      "confounding_factor": "",
+      "visual_audit_note": "",
+      "evidence": [
+        {
+          "paper_id": "arXiv:2404.06654v2",
+          "source_badge": "arXiv",
+          "stance": "CONTEXT",
+          "quote": "to test behaviors beyond searching from context.",
+          "page": 1,
+          "locator": "PDF page 1",
+          "url": "https://arxiv.org/pdf/2404.06654v2#page=1",
+          "verified": true
+        }
+      ]
+    }
+  ],
+  "premortem_risks": [
+    {
+      "risk_id": "RISK_01",
+      "severity": "HIGH",
+      "title": "Single retrieval can overstate broader performance",
+      "description": "RULER reports 100.0 for vanilla retrieval and 81.2 across thirteen tasks at 128K for its GPT-4 snapshot.",
+      "mitigation": "Keep a neutral retrieval baseline and compare it with deliberately similar distractor names.",
+      "enabled_by_default": true,
+      "evidence": [
+        {
+          "paper_id": "arXiv:2404.06654v2",
+          "source_badge": "arXiv",
+          "stance": "CONTEXT",
+          "quote": "96.6 96.3 95.2 93.2 87.0 81.2",
+          "page": 6,
+          "locator": "PDF page 6",
+          "url": "https://arxiv.org/pdf/2404.06654v2#page=6",
+          "verified": true
+        },
+        {
+          "paper_id": "arXiv:2404.06654v2",
+          "source_badge": "arXiv",
+          "stance": "CONTEXT",
+          "quote": "GPT-4 128k 100.0 100.0 100.0 100.0 100.0 100.0 100.0",
+          "page": 21,
+          "locator": "PDF page 21",
+          "url": "https://arxiv.org/pdf/2404.06654v2#page=21",
+          "verified": true
+        },
+        {
+          "paper_id": "arXiv:2407.11963v3",
+          "source_badge": "arXiv",
+          "stance": "REFUTES",
+          "quote": "the Multi-Needle Reasoning task presents a far greater challenge",
+          "page": 7,
+          "locator": "PDF page 7",
+          "url": "https://arxiv.org/pdf/2407.11963v3#page=7",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "risk_id": "RISK_02",
+      "severity": "MEDIUM",
+      "title": "Evidence position changes the test",
+      "description": "Lost in the Middle varied where the relevant information appeared.",
+      "mitigation": "Sweep target positions while holding the document layout and expected answer fixed.",
+      "enabled_by_default": true,
+      "evidence": [
+        {
+          "paper_id": "ACL:2024.tacl-1.9",
+          "source_badge": "ACL Anthology",
+          "stance": "LIMITATION",
+          "quote": "degrades when models must access relevant information in the middle of long contexts",
+          "page": 1,
+          "locator": "PDF page 1",
+          "url": "https://aclanthology.org/2024.tacl-1.9.pdf#page=1",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "risk_id": "RISK_03",
+      "severity": "LOW",
+      "title": "A single synthetic record set is unstable",
+      "description": "Random records can produce case-specific effects.",
+      "mitigation": "Repeat the probe with a second seed.",
+      "enabled_by_default": false,
+      "evidence": []
+    }
+  ],
+  "starter_code": {
+    "language": "python",
+    "filename": "stem2connect_long_context.py",
+    "base_code": "\"\"\"Synthetic retrieval test. Requires a running local Ollama model.\"\"\"\nimport json\nimport os\nimport random\nimport urllib.request\n\nSEEDS = [410]\nCHECK_SIMILAR_DISTRACTORS = False\nSWEEP_NEEDLE_POSITIONS = False\n# VERITASLAB_RISK_PATCHES\n\ndef run_trial(seed, position, similar):\n    prompt, expected = context_case(seed, position, similar)\n    request = urllib.request.Request(\n        os.environ.get(\"OLLAMA_BASE_URL\", \"http://127.0.0.1:11434\").rstrip(\"/\") + \"/api/generate\",\n        data=json.dumps({\n            \"model\": os.environ.get(\"OLLAMA_BENCHMARK_MODEL\", \"qwen2.5:0.5b\"),\n            \"prompt\": prompt, \"stream\": False,\n            \"options\": {\"temperature\": 0, \"seed\": seed, \"num_ctx\": 2048, \"num_predict\": 18},\n        }).encode(),\n        headers={\"Content-Type\": \"application/json\"},\n    )\n    with urllib.request.urlopen(request, timeout=40) as response:\n        answer = json.load(response)[\"response\"].strip()\n    return {\"seed\": seed, \"position\": position, \"similar\": similar,\n            \"expected\": expected, \"answer\": answer, \"correct\": answer == expected}\n\ndef context_case(seed: int, position: int, similar: bool) -> tuple[str, str]:\n    rng = random.Random(seed)\n    expected = str(rng.randrange(1_000_000, 9_999_999))\n    distractor_positions = sorted(rng.sample([i for i in range(28) if i != position], 12))\n    neutral = [\"plum\", \"dune\", \"shed\", \"start\", \"reef\", \"thaw\", \"stem\", \"brush\", \"dock\", \"clock\", \"slate\", \"stone\"]\n    similar_keys = [\"riven\", \"rivet\", \"rivers\", \"rival\", \"rider\", \"riper\", \"rever\", \"riverbank\", \"diver\", \"quiver\", \"liver\", \"giver\"]\n    other = [\"cider\", \"stove\", \"maple\", \"plaza\", \"mural\", \"piano\", \"eagle\", \"blaze\", \"flute\", \"orbit\", \"maple\", \"eagle\"]\n    distractors = dict(zip(distractor_positions, similar_keys if similar else neutral, strict=True))\n    records = []\n    for row in range(28):\n        value = str(rng.randrange(1_000_000, 9_999_999))\n        if row == position:\n            field, key, value = \"access code\", \"river\", expected\n        elif row in distractors:\n            field, key = \"access code\", distractors[row]\n        else:\n            field, key = \"inventory quantity\", other[row % len(other)]\n        records.append(\n            f\"Record {row+1:02d}: The {field} for the {key} station is {value}. \"\n            \"The station log was moved into an archive for future review.\"\n        )\n    prompt = (\n        \"Read the station records. Return only the seven digit access code for the river station.\\n\"\n        + \"\\n\".join(records)\n        + \"\\nWhat is the seven digit access code for the river station? Reply with only the code.\"\n    )\n    return prompt, expected\n\n\nif __name__ == \"__main__\":\n    positions = (2, 14, 25) if SWEEP_NEEDLE_POSITIONS else (14,)\n    for similar in ([False, True] if CHECK_SIMILAR_DISTRACTORS else [False]):\n        for seed in SEEDS:\n            for position in positions:\n                print(json.dumps(run_trial(seed, position, similar)))\n",
+    "risk_patches": {
+      "RISK_01": "CHECK_SIMILAR_DISTRACTORS = True",
+      "RISK_02": "SWEEP_NEEDLE_POSITIONS = True",
+      "RISK_03": "SEEDS = list(range(410, 417))"
+    }
+  },
+  "source_reports": [
+    {
+      "source": "ACL Anthology",
+      "state": "cached",
+      "detail": "Curated publisher PDF evidence."
+    },
+    {
+      "source": "arXiv",
+      "state": "cached",
+      "detail": "Curated publisher PDF evidence."
+    }
+  ],
+  "warnings": [
+    "Cached readings. RULER Table 3 is PDF page 6. Appendix E vanilla NIAH is PDF page 21.",
+    "The exported Ollama probe uses synthetic records and a local model. Its scores are separate from the papers."
+  ]
+}

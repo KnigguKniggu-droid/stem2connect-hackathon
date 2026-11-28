@@ -1,0 +1,236 @@
+[
+  {
+    "id": "arXiv:2404.06654v2",
+    "preset": "long-context",
+    "presetTitle": "Reading long context",
+    "short": "RULER",
+    "title": "RULER: What's the Real Context Size of Your Long-Context Language Models?",
+    "year": "2024",
+    "index": "arXiv",
+    "url": "https://arxiv.org/abs/2404.06654v2",
+    "stances": {
+      "supports": 0,
+      "refutes": 0,
+      "limitation": 0,
+      "context": 3
+    },
+    "verifiedQuotes": 3,
+    "figure": {
+      "src": "/story/studies/ruler-averages.png",
+      "caption": "Original redraw of RULER Table 3's GPT-4 cross-task scores. The source is a results table."
+    }
+  },
+  {
+    "id": "arXiv:2407.11963v3",
+    "preset": "long-context",
+    "presetTitle": "Reading long context",
+    "short": "NeedleBench",
+    "title": "NeedleBench: Evaluating LLM Retrieval and Reasoning Across Varying Information Densities",
+    "year": "2025",
+    "index": "arXiv",
+    "url": "https://arxiv.org/abs/2407.11963v3",
+    "stances": {
+      "supports": 0,
+      "refutes": 1,
+      "limitation": 0,
+      "context": 0
+    },
+    "verifiedQuotes": 1,
+    "figure": {
+      "src": "/story/studies/needlebench-task-scores.png",
+      "caption": "Original redraw. NeedleBench Table 1 | Qwen2.5-7B overall task scores"
+    }
+  },
+  {
+    "id": "ACL:2024.tacl-1.9",
+    "preset": "long-context",
+    "presetTitle": "Reading long context",
+    "short": "Lost in the Middle",
+    "title": "Lost in the Middle: How Language Models Use Long Contexts",
+    "year": "2024",
+    "index": "ACL",
+    "url": "https://aclanthology.org/2024.tacl-1.9/",
+    "stances": {
+      "supports": 0,
+      "refutes": 0,
+      "limitation": 1,
+      "context": 0
+    },
+    "verifiedQuotes": 1,
+    "figure": null
+  },
+  {
+    "id": "ACL:2025.acl-long.183",
+    "preset": "long-context",
+    "presetTitle": "Reading long context",
+    "short": "LongBench v2",
+    "title": "LongBench v2: Towards Deeper Understanding and Reasoning on Realistic Long-context Multitasks",
+    "year": "2025",
+    "index": "ACL",
+    "url": "https://aclanthology.org/2025.acl-long.183/",
+    "stances": {
+      "supports": 0,
+      "refutes": 0,
+      "limitation": 1,
+      "context": 0
+    },
+    "verifiedQuotes": 1,
+    "figure": {
+      "src": "/story/studies/longbench-v2-difficulty.png",
+      "caption": "Original redraw. LongBench v2 Table 2 | Qwen2.5-7B-Instruct zero-shot accuracy (%)"
+    }
+  },
+  {
+    "id": "arXiv:2402.02750",
+    "preset": "quantization",
+    "presetTitle": "Low-bit inference",
+    "short": "KIVI",
+    "title": "KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache",
+    "year": "2024",
+    "index": "arXiv",
+    "url": "https://arxiv.org/abs/2402.02750",
+    "stances": {
+      "supports": 0,
+      "refutes": 2,
+      "limitation": 0,
+      "context": 1
+    },
+    "verifiedQuotes": 3,
+    "figure": {
+      "src": "/story/studies/kivi-key-grouping-errors.png",
+      "caption": "Original redraw. KIVI Table 2 | Llama-2-13B relative attention-score error (table units)"
+    }
+  },
+  {
+    "id": "arXiv:2401.18079",
+    "preset": "quantization",
+    "presetTitle": "Low-bit inference",
+    "short": "KVQuant",
+    "title": "KVQuant: Towards 10 Million Context Length LLM Inference with KV Cache Quantization",
+    "year": "2024",
+    "index": "arXiv",
+    "url": "https://arxiv.org/abs/2401.18079",
+    "stances": {
+      "supports": 0,
+      "refutes": 0,
+      "limitation": 1,
+      "context": 1
+    },
+    "verifiedQuotes": 0,
+    "figure": {
+      "src": "/story/studies/kvquant-wikitext-perplexity.png",
+      "caption": "Original redraw. KVQuant Table 1 | LLaMA-7B on WikiText-2 | lower is better"
+    }
+  },
+  {
+    "id": "arXiv:2405.06219v3",
+    "preset": "quantization",
+    "presetTitle": "Low-bit inference",
+    "short": "SKVQ",
+    "title": "SKVQ: Sliding-window Key and Value Cache Quantization for Large Language Models",
+    "year": "2024",
+    "index": "arXiv",
+    "url": "https://arxiv.org/abs/2405.06219v3",
+    "stances": {
+      "supports": 0,
+      "refutes": 1,
+      "limitation": 0,
+      "context": 0
+    },
+    "verifiedQuotes": 0,
+    "figure": null
+  },
+  {
+    "id": "PMLR:kang24a",
+    "preset": "quantization",
+    "presetTitle": "Low-bit inference",
+    "short": "GEAR",
+    "title": "GEAR: An Efficient Error Reduction Framework for KV Cache Compression in LLM Inference",
+    "year": "2024",
+    "index": "PMLR",
+    "url": "https://proceedings.mlr.press/v262/kang24a.html",
+    "stances": {
+      "supports": 0,
+      "refutes": 0,
+      "limitation": 0,
+      "context": 4
+    },
+    "verifiedQuotes": 4,
+    "figure": {
+      "src": "/story/studies/gear-gsm8k-accuracy.png",
+      "caption": "Original redraw. GEAR Table 1 | LLaMA3-8B GSM8K accuracy (%)"
+    }
+  },
+  {
+    "id": "PMC:PMC7031221",
+    "preset": "maize-irrigation",
+    "presetTitle": "Maize deficit irrigation",
+    "short": "Water deficit stress",
+    "title": "Impact of water deficit stress in maize: Phenology and yield components",
+    "year": "2020",
+    "index": "PMC",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7031221/",
+    "stances": {
+      "supports": 0,
+      "refutes": 0,
+      "limitation": 2,
+      "context": 0
+    },
+    "verifiedQuotes": 2,
+    "figure": null
+  },
+  {
+    "id": "PMC:PMC10998497",
+    "preset": "maize-irrigation",
+    "presetTitle": "Maize deficit irrigation",
+    "short": "Pre-silking deficit",
+    "title": "Pre‐silking water deficit in maize induced kernel loss through impaired silk growth and ovary carbohydrate dynamics",
+    "year": "2024",
+    "index": "PMC",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10998497/",
+    "stances": {
+      "supports": 0,
+      "refutes": 0,
+      "limitation": 0,
+      "context": 2
+    },
+    "verifiedQuotes": 2,
+    "figure": null
+  },
+  {
+    "id": "PMC:PMC6533300",
+    "preset": "maize-irrigation",
+    "presetTitle": "Maize deficit irrigation",
+    "short": "Soils and irrigation volume",
+    "title": "Effects of Soils and Irrigation Volume on Maize Yield, Irrigation Water Productivity, and Nitrogen Uptake",
+    "year": "2019",
+    "index": "PMC",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6533300/",
+    "stances": {
+      "supports": 0,
+      "refutes": 0,
+      "limitation": 1,
+      "context": 0
+    },
+    "verifiedQuotes": 1,
+    "figure": null
+  },
+  {
+    "id": "PMC:PMC12426604",
+    "preset": "maize-irrigation",
+    "presetTitle": "Maize deficit irrigation",
+    "short": "Saving irrigation, arid region",
+    "title": "The regulatory effects of maize saving irrigation in arid region",
+    "year": "2025",
+    "index": "PMC",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12426604/",
+    "stances": {
+      "supports": 0,
+      "refutes": 0,
+      "limitation": 0,
+      "context": 3
+    },
+    "verifiedQuotes": 3,
+    "figure": null
+  }
+]

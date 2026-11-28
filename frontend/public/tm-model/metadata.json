@@ -1,0 +1,23 @@
+{
+  "tfjsVersion": "1.7.4",
+  "tmVersion": "2.4.19",
+  "packageVersion": "0.8.4-alpha2",
+  "packageName": "@teachablemachine/image",
+  "timeStamp": "2026-11-27T00:59:08.529Z",
+  "userMetadata": {},
+  "modelName": "tm-my-image-model",
+  "labels": [
+    "Diverging / Unstable Curve",
+    "High-Variance / Noisy Error Bars",
+    "Saturating / Diminishing Returns",
+    "Clean Monotonic Convergence"
+  ],
+  "imageSize": 224,
+  "trainingLabelOrder": [
+    "Diverging / Unstable Curve",
+    "Class 2",
+    "Class 3",
+    "Class 4"
+  ],
+  "trainingSource": "Google Teachable Machine browser export, 28 synthetic images per class"
+}

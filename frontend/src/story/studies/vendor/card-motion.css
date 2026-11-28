@@ -1,0 +1,47 @@
+/* card-motion.css: formations only (William's own earlier work), vendored for the /studies deck.
+   scroll-stack (U8) is not used here and was left out. Structure and motion only; the dress is in ../studies.css.
+   One change from the template, for a server-rendered page with CLS 0: on wide screens the stage and the card boxes are
+   the same before and after the script (sticky 100svh stage, cards absolutely centred, sized in container units that
+   equal the script's own measure), so the engine only changes transforms and, below the fold, adds scroll height.
+   The script writes --cm-cw/--cm-ch in px when it runs; until then the same sizes come from the scene's cq units
+   (ch = min(.66 H, .62 W / aspect), cw = ch × aspect). Phone (≤ 640 px) and no-JS layouts live in studies.css. */
+
+:root { --cm-out: cubic-bezier(.16, 1, .3, 1); --cm-io3: cubic-bezier(.65, 0, .35, 1); }
+
+/* .cm-f[data-scroll] > .cm-f-stage > (.cm-f-list > .cm-f-row[data-form]) + (.cm-f-scene > ul.cm-f-deck > li.cm-f-card) */
+.cm-f { position: relative; --cm-f-per: 70svh; }
+/* tall only once the engine has marked itself on: without it the section is one screen and the page still reads */
+.cm-f.cm-on[data-scroll] { height: calc(100svh + (var(--cm-f-n, 7) - 1) * var(--cm-f-per)); }
+.cm-f-stage { display: grid; grid-template-columns: minmax(240px, 36%) 1fr; position: sticky; top: 0; height: 100svh; overflow: clip; }
+.cm-f-list { list-style: none; margin: 0; padding: 0 0 0 clamp(16px, 4vw, 64px); align-self: center; position: relative; z-index: 2; }
+.cm-f-row { all: unset; box-sizing: border-box; cursor: pointer; display: block; white-space: nowrap; line-height: 1.04;
+            transition: opacity .35s linear; -webkit-tap-highlight-color: transparent; }
+.cm-f-row:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 6px; }
+/* [ours] the arrow sits out of flow and the word moves by transform: the template grew the arrow's width, which pushed
+   the letters on every formation change (a layout shift through the scroll). Every row keeps the arrow's room. */
+.cm-f-row { position: relative; padding-right: var(--cm-f-gap, .92em); }
+.cm-f-arrow { position: absolute; width: var(--cm-f-gap, .92em); overflow: hidden; opacity: 0; transform: translateX(-.35em);
+              transition: opacity .5s var(--cm-io3), transform .5s var(--cm-io3); }
+.cm-f-row[aria-checked="true"] .cm-f-arrow { opacity: 1; transform: none; }
+.cm-f-word { display: inline-block; transition: transform .5s var(--cm-io3); }
+.cm-f-row[aria-checked="true"] .cm-f-word { transform: translateX(var(--cm-f-gap, .92em)); }
+.cm-f-ch { display: inline-block; white-space: pre; }
+.cm-f-scene { position: relative; min-height: 320px; container-type: size; }
+.cm-f-deck { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; }
+.cm-f-card { --cm-h: var(--cm-ch, min(66cqh, calc(62cqw / var(--cm-aspect, .75))));
+             position: absolute; left: 50%; top: 50%; height: var(--cm-h); width: calc(var(--cm-h) * var(--cm-aspect, .75));
+             margin: calc(var(--cm-h) / -2) 0 0 calc(var(--cm-h) * var(--cm-aspect, .75) / -2);
+             transform-origin: 50% 50%; will-change: transform; }
+@media (max-width: 760px) {
+  .cm-f-stage { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .cm-f-list { display: flex; flex-wrap: wrap; gap: 0 .42em; padding: 76px 16px 0; align-self: start; }
+  /* rows in one wrapping line: the arrow hangs in the gap before the active word; nothing moves, nothing reserves room */
+  .cm-f-row { --cm-f-gap: .8em; padding-right: 0; }
+  .cm-f-arrow { right: 100%; }
+  .cm-f-row[aria-checked="true"] .cm-f-word { transform: none; }
+}
+
+/* reduced motion: the final layout, no travel (the script snaps; the rows don't ease) */
+@media (prefers-reduced-motion: reduce) {
+  .cm-f-row, .cm-f-arrow, .cm-f-word { transition: none !important; }
+}

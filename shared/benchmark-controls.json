@@ -1,0 +1,47 @@
+{
+  "distractor_similarity": {
+    "patch": "CHECK_SIMILAR_DISTRACTORS = True",
+    "scopes": {
+      "long-context": "Compares neutral and similar distractor names in a fixed lookup with 28 records. Measures exact matches."
+    }
+  },
+  "needle_position": {
+    "patch": "SWEEP_NEEDLE_POSITIONS = True",
+    "scopes": {
+      "long-context": "Moves the target to an early, middle, or late slot in 28 records. Distractor positions may also move."
+    }
+  },
+  "seed_variability": {
+    "patch": "SEEDS = list(range(410, 417))",
+    "scopes": {
+      "long-context": "Repeats retrieval with new generated inputs. The preview uses two seeds and the Python export uses seven.",
+      "quantization": "Repeats the same reconstruction test on seven generated inputs in both the preview and Python export.",
+      "generic": "Repeats the illustrative benchmark on seven generated inputs in the Python export."
+    }
+  },
+  "outlier_sensitivity": {
+    "patch": "CHECK_OUTLIERS = True",
+    "scopes": {
+      "quantization": "Replaces one synthetic input value with 32.0 and compares reconstruction error with the clean input."
+    }
+  },
+  "group_size": {
+    "patch": "BLOCK_SIZES = [8, 16, 32]",
+    "scopes": {
+      "quantization": "Tests blocks of 8, 16, and 32 values using the same input length and scale rule."
+    }
+  },
+  "error_distribution": {
+    "patch": "REPORT_WORST_CASE = True",
+    "scopes": {
+      "quantization": "Adds the largest absolute reconstruction error alongside the mean for the same input.",
+      "generic": "Reports the largest absolute synthetic measurement in the Python export."
+    }
+  },
+  "fixed_split": {
+    "patch": "FIXED_EVAL_SPLIT = True",
+    "scopes": {
+      "generic": "Keeps the same 20 holdout indices across repeats in the Python export."
+    }
+  }
+}
