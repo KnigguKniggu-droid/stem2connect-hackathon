@@ -1,11 +1,11 @@
 // The cover flight's plan: what the server render, the CSS and the engine must agree on (no three.js here, so the
 // component can read it synchronously). Scroll budgets are in viewport heights of the pinned stage.
 //
-// Storyboard (STORY.md "Element plan", row `rail`):
+// Storyboard for the camera rail:
 // | # | Station  | Picture (the 12 study covers, then the real workbench)       | Copy (centred, riding the camera)        |
 // | 0 | ring     | covers on a slowly turning ring round the h1                 | h1 + the project line                    |
 // | 1 | loop     | the cards turn outward: a drum seen from 12° above           | the problem                              |
-// | 2 | spiral   | the drum stretches into a rising spiral; the camera at its mouth | the search (five open indices)       |
+// | 2 | spiral   | the drum stretches into a rising spiral; the camera at its mouth | the literature search               |
 // | 3 | line-up  | through the spiral; it uncoils into a matrix, refuters marked ▼ | the matrix                            |
 // | 4 | screen   | the line-up parts on the real workbench capture              | the plan (controls, Python starter)      |
 // | 5 | door     | the camera moves in until the screen fills the view          | the CTA, then the tour below             |

@@ -104,6 +104,43 @@ class NamedRmseScopeTests(unittest.IsolatedAsyncioTestCase):
                 self.assertFalse(risks)
                 self.assertFalse(controls)
 
+    async def test_equivalent_pressure_cutoffs_use_the_reported_unit_and_rounding_interval(self):
+        doi = "10.5555/rf-pressure"
+        report = "RF demonstrates RMSE = 5.72 MPa, MAE = 4.29 MPa, and SI = 0.82 for the testing dataset."
+        document = {
+            "doi": doi, "paper_id": doi, "title": "Measurement report", "sources": ["Publisher"],
+            "pdf_url": "https://example.org/pressure.pdf", "fulltext_format": "pdf",
+            "pages": [{"page": 20, "locator": "PDF page 20", "text": report}],
+        }
+        for cutoff, subject, setting, expected in (
+            ("5 MPa", "RF", "testing", "REFUTES"),
+            ("5000 kPa", "RF", "testing", "REFUTES"),
+            ("5715 kPa", "RF", "testing", "REFUTES"),
+            ("5716 kPa", "RF", "testing", "CONTEXT"),
+            ("5725 kPa", "RF", "testing", "CONTEXT"),
+            ("5726 kPa", "RF", "testing", "SUPPORTS"),
+            ("5000 mm", "RF", "testing", "CONTEXT"),
+            ("5000 kPa", "RF", "training", "CONTEXT"),
+            ("5000 kPa", "CatBoost", "testing", "CONTEXT"),
+        ):
+            with self.subTest(cutoff=cutoff, subject=subject, setting=setting):
+                question = f"In study {doi}, did {subject} report an RMSE below {cutoff} for the {setting} dataset?"
+                with patch.object(pipeline, "json_response", return_value=({"passages": []}, "test model")):
+                    paper, _ = await pipeline._extract(document, question, asyncio.Semaphore(1))
+                    rows, _, _, method = await pipeline.synthesize(question, [paper])
+                row = rows[0]
+                if expected == "CONTEXT":
+                    self.assertEqual(method, OPEN_RMSE_METHOD)
+                    self.assertEqual(row.status, "UNTESTED")
+                    self.assertTrue(all(item.stance == "CONTEXT" for item in row.evidence))
+                else:
+                    self.assertEqual(method, VERIFIED_RMSE_METHOD)
+                    self.assertEqual(row.evidence[0].stance, expected)
+                    self.assertEqual(row.evidence[0].locator, "PDF page 20")
+                    self.assertIn("RMSE = 5.72 MPa", row.evidence[0].quote)
+                    self.assertIn("reports 5.72 MPa RMSE", row.consensus_summary)
+                    self.assertIn(f"below {cutoff}", row.consensus_summary)
+
     def test_two_letter_method_name_is_a_named_measurement_question(self):
         request = named_rmse_request("In study 10.5555/method, did RF report an RMSE below 5 MPa for the testing dataset?")
         self.assertIsNotNone(request)

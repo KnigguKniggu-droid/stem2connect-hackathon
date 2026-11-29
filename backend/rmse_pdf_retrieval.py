@@ -9,6 +9,7 @@ from decimal import Decimal
 from .fetcher import normalize_doi, requested_dois_in
 from .metric_period_scope import _METRIC, _UNIT
 from .schemas import Evidence
+from .scoped_units import convert_scoped_unit
 
 
 _NUMBER = r"(?<![\d.])(?:\d+(?:\.\d+)?|\.\d+)"
@@ -106,6 +107,7 @@ class NamedRmseRequest:
 class ScopedRmseMeasurement:
     evidence: Evidence
     value: Decimal
+    unit: str
     condition: Evidence
     definition: Evidence | None = None
 
@@ -295,7 +297,11 @@ def locate_scoped_rmse(
                 start = block.index(sentence, offset)
                 offset = start + len(sentence)
                 for reading in _MEASUREMENT.finditer(sentence):
-                    if reading["unit"] != request.unit or not _affirmed_reading(sentence, reading):
+                    unit = reading["unit"]
+                    if (
+                        convert_scoped_unit(request.threshold, request.unit, unit) is None
+                        or not _affirmed_reading(sentence, reading)
+                    ):
                         continue
                     prefix = sentence[:reading.start()]
                     explicit = direct.search(prefix)
@@ -312,7 +318,7 @@ def locate_scoped_rmse(
                     ):
                         continue
                     quote = _span(sentence, match.start(), reading.end())
-                    if not quote or not reports_rmse_in_unit(quote, request.unit):
+                    if not quote or not reports_rmse_in_unit(quote, unit):
                         continue
                     condition = _setting_quote(previous, block[:start], sentence, reading, request)
                     if not condition or not (scope := cite(condition, locator)) or not scope.verified:
@@ -322,6 +328,6 @@ def locate_scoped_rmse(
                     if evidence.paper_id != document.get("paper_id") or scope.paper_id != evidence.paper_id or evidence.locator != scope.locator:
                         continue
                     found[(locator, quote)] = ScopedRmseMeasurement(
-                        evidence, Decimal(reading["value"]), scope, None if explicit else definition,
+                        evidence, Decimal(reading["value"]), unit, scope, None if explicit else definition,
                     )
     return next(iter(found.values())) if len(found) == 1 else None

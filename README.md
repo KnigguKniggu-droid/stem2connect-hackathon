@@ -23,6 +23,8 @@ The read timeout defaults to 42 seconds for each provider attempt. To change it,
 
 Set `LIVE_PAPER_LIMIT` to review a smaller or larger prefix of ranked search results. The default is 9 and the supported range is 1–12. Each source receives the same query depth. A smaller limit can leave out useful papers. `LIVE_EXTRACT_CONCURRENCY` sets the number of extraction requests in flight per analysis. The default is 3 and the supported range is 1–4. Set it to match the extraction service's capacity. Invalid settings use the defaults. Restart the backend after editing `.env`. Both settings apply to live searches only.
 
+Use one backend process for background searches. It runs up to two jobs and queues up to two more. `ANALYSIS_JOB_TIMEOUT_SECONDS` sets the time limit for each job, including its wait in the queue. The default is 600 seconds. The supported range is 1–900 seconds.
+
 ### Frontend
 
 ```text
@@ -32,14 +34,26 @@ npm --prefix frontend run dev
 
 Open [the local workbench](http://localhost:3000). The Next.js server proxies `/api` and `/static` to the backend. Set `BACKEND_ORIGIN` before starting Next.js when the backend runs on another address. The [App Inventor companion](mobile/README.md) uses the same responsive workbench.
 
+Live Question and Hypothesis searches show the phase reached by the backend. Reload the same Workbench URL to reconnect. The URL carries an opaque ID that grants access to its result on this instance. An in-flight search requires its original backend process. A completed search reopens after restart when the backend uses the same analysis cache.
+
 ## Research workflow
 
-1. Enter a hypothesis. The application expands it into baseline and adversarial queries and searches OpenAlex, NIH/PMC, CORE, Semantic Scholar, and arXiv. It deduplicates by DOI and title and preserves provider status.
+1. Enter a question or hypothesis. The application expands it into supporting and challenging queries. Draft abstract mode lets you select up to four claims for separate searches. Its literature sources include OpenAlex, NIH/PMC, CORE, Semantic Scholar, arXiv, OpenAIRE, Europe PMC, and DataCite. Crossref can resolve an explicit DOI. Workbench deduplicates by DOI and title and reports provider status.
 2. Review the evidence matrix. Expand reported claims, setup, limitations, and negative results when the analysis found source support. The model selects numbered excerpts. The backend supplies the quotation and its PDF page or named section locator. Unsupported setup fields stay blank. Review the passage to assess whether it supports the interpretation. Open the risk sources to see the excerpts behind a recommended control.
-3. Open figures. The browser's Google Teachable Machine export suggests one of four plot appearances. It matched all 48 labels in a synthetic test and five of eight preassigned labels in a small paper-panel check. Treat every tag as a suggestion. [Plot evaluation and source credits](docs/plot-evaluation.md)
+3. Open figures. A locally fine-tuned Teachable Machine-compatible model suggests one of four plot appearances in the browser. Its top label matched six of eight labeled panels in a held-out paper check. All 12 unsupported figures in that check scored below the 65% cutoff. Check the source figure before drawing a conclusion. [Plot evaluation and source credits](docs/plot-evaluation.md)
 4. Review the pre-mortem and select controls. Each registered control explains what the code changes beside the suggested mitigation. Download the generated Python starter or run the benchmark in the workbench. For a live quantization or long-context result with verified evidence and no runnable controls, use **Run synthetic baseline**. Benchmark results use synthetic inputs.
 
 The long-context and quantization templates can apply registered controls. Other research topics get an illustrative synthetic starter alongside the source-linked pre-mortem.
+
+Two named Wind Energy Science tables support direct numeric checks. Include the DOI, table, exact conditions, metric, and threshold in one question. Try “According to 10.5194/wes-11-3273-2026, in Table 5 at LG, was the point estimate of the with-PE wind speed bias at 62 m below −0.075 m/s?” The Workbench checks the publisher XML and shows the table value and confidence interval half-width separately. Changing 62 m to 63 m leaves the comparison unresolved. The same path covers hub-height wind speed MAE and MSD in [Table D2](https://wes.copernicus.org/articles/9/495/2024/#App1.Ch1.S4.T5). Other table layouts and statistical comparisons require separate evidence checks. [Table 5](https://wes.copernicus.org/articles/11/3273/2026/#Ch1.T5)
+
+Two publisher articles also support direct checks of published prose. The wind study binds ordered RMSE values to the stated turbulence conditions in the exact “respectively” clause. The soil-moisture study links the scope and reported value from the same publisher paragraph and preserves separate field and satellite citations. These paths require the specific DOI, a supported metric and condition, and one numeric threshold. [Wind results](https://wes.copernicus.org/articles/10/1943/2025/#Ch1.S5) · [Soil results](https://hess.copernicus.org/articles/30/5999/2026/#Ch1.S3.SS3)
+
+The Workbench also checks exact rows and columns in two further publisher tables. Atmospheric Measurement Techniques Table 3 separates mean bias, mean RMSE and standard deviation for the Picarro reference at Beijing IAP. Sensors Table 5 reports soil-specific field RMSE for Ukraine profile 1. Ask if SSCL field RMSE was below 0.045 m³/m³ at 10 cm in DOI `10.3390/s26113291`. The 10 cm row supports the claim, the 90 cm row refutes it, and 50 cm stays Untested. [AMT Table 3](https://amt.copernicus.org/articles/18/4871/2025/#Ch1.T3) · [Sensors Table 5](https://zenodo.org/records/20643048/preview/sensors-26-03291.pdf#page=12)
+
+OpenAIRE reported 2,064 directly aggregated endpoints in 2025. Workbench requests a bounded set of Graph records per query. A broad search can reserve one shortlist slot for an independently discovered DOI with a relevant title and an abstract or full-text location. [OpenAIRE Graph 2025 review](https://www.openaire.eu/openaire-graph-year-in-review-2025)
+
+When a question names a DOI, the workbench can recover a verified version-of-record PDF from a supported open repository or a pinned publisher copy. It reports abstract-only coverage when it cannot open a full source. Check both the cited source and the experimental setting before relying on a number.
 
 The **Reading long context** and **Low-bit inference** presets compare eight research papers. A **Quote found in source** label identifies words matched at the listed source location. A **Cited summary** uses project-written wording and links to the exact PDF page. The low-bit inference preset uses these summaries for KVQuant v6 and SKVQ v3. Each includes three original chart redraws with paper and table locators. To regenerate those two presets, run `python -m backend.build_presets <scratch-directory>` from the repository root. The **Maize deficit irrigation** preset compares four source-checked studies and separates yield from irrigation water productivity. Its Python starter illustrates reporting with synthetic values. The file in `shared/mock_response.json` contains an illustrative example of the response shape.
 
@@ -55,13 +69,14 @@ Run `python backend/examples/nasa_evapotranspiration.py` from the repository roo
 | Claude Code | With William: built the story site and the research workbench frontend (`frontend/src/story/`, `frontend/src/workbench/`) from William's designs and his own earlier components, the experiment-control ablation route (`backend/ablation.py`) and its tests, macOS end-to-end testing, and relay coordination. |
 | [ECC 2.2.3](https://github.com/affaan-m/ECC/releases/tag/v2.2.3) | Development skills for configuring the agents and reviewing build, types, tests, and source changes. |
 | Qwen via Ollama | Search expansion, structured extraction, cross-paper comparison, and pre-mortem suggestions. |
-| Google Teachable Machine and TensorFlow.js | Trained and exported the four-class synthetic plot classifier. The browser runs inference and submits advisory flags to the workbench. |
+| Google AI Mode | Helped review the concept, literature coverage, citation failure cases, and model evaluation. The team checked its suggestions against primary sources and local tests. |
+| Google Teachable Machine and TensorFlow.js | Supplied the original four-class export and the browser inference format. The team fine-tuned the dense classifier head locally and kept the original backbone. |
 | Hugging Face Transformers, PEFT, and bitsandbytes | Supplies the reproducible NF4 QLoRA training workflow and the Hugging Face base model used for the CPU smoke run. |
 | MIT App Inventor | Editable mobile WebViewer project with a configurable workbench address. |
 
 The [QLoRA evaluation](backend/finetune/README.md) covers paper-grouped datasets, NF4 training, and the decoder comparison. The full 7B adapter produced valid responses for 37 of 37 held-out prompts. It matched the exact excerpt, direction, and finding type in 15 of 31 scored cases. A new false direction failed the deployment gate. The running API uses stock Qwen through Ollama by default.
 
-A verified excerpt confirms the words at its locator. Readers still need to check whether the conditions apply. For a supported single-DOI percentage threshold question, the workbench gives a direction only when it finds one matching, verified result in a full source passage. It reports the question as unresolved when this check cannot decide. Table results that lack a matching text passage and other types of claim remain limits of live review.
+A verified excerpt confirms the words at its locator. Readers still need to check whether the conditions apply. For supported single-DOI percentage questions, the workbench checks the setting and threshold against a matching full-text passage or a supported structured table. It reports the question as unresolved when the corresponding source check cannot decide. Other table layouts and claims that require several passages need further validation.
 
 ## Earlier work and frontend credits
 

@@ -1,6 +1,6 @@
 /* Story type moves: type-rise (William's own earlier work, settle 'calm') and the I7-B9 statement (William's own earlier work).
    Template CSS re-dressed in the page's tokens (workbench.css :root) and scoped under .st-rise / .st-statement:
-   no :root, html, body or @font-face here; the face is IBM Plex Sans Variable at 600, -0.03em (STORY.md "Type").
+   no :root, html, body or @font-face here; the face is IBM Plex Sans Variable at 600, -0.03em.
    No fills behind text anywhere (no highlighter). */
 
 /* ---------- type-rise: a section head whose letters rise out of a stretch, played by the scroll ---------- */

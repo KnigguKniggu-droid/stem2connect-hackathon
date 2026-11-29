@@ -9,6 +9,7 @@ from typing import Literal
 
 from .fetcher import normalize_doi, requested_dois_in
 from .schemas import Evidence
+from .scoped_units import convert_scoped_unit
 
 
 class _Relation(StrEnum):
@@ -41,17 +42,49 @@ _SOURCE_RELATIONS = {
 }
 _OPERATORS = "|".join(re.escape(name) for name in sorted(_RELATIONS, key=len, reverse=True))
 _SOURCE_BOUNDS = "|".join(re.escape(name) for name in sorted(_SOURCE_RELATIONS, key=len, reverse=True) if name)
-_NUMBER = r"(?:\d{1,3}(?:\.\d{1,9})?|\.\d{1,9})"
+_SIGNED_PERCENTAGE_NUMBER = r"[+\-−]?(?:\d{1,12}(?:\.\d{1,9})?|\.\d{1,9})"
 _SCOPED_NUMBER = r"[+\-−]?(?:\d+(?:\.\d+)?|\.\d+)"
 _SYMBOL = r"[A-Za-zα-ω][A-Za-z0-9_α-ω]{0,19}"
 _NUMBER_END = r"(?=$|[\s,;:!?)\]]|\.(?![\w.]))"
 _UNIT = r"μm|mm|cm|km|m|ms|s|kg|Hz|hz"
+_NAMED_STUDY = r"in\s+(?:the\s+)?study\s+(?P<doi>\S+?)"
+_THRESHOLD = rf"(?P<op>{_OPERATORS})\s*(?P<value>{_SIGNED_PERCENTAGE_NUMBER})\s*(?:%|percent)"
 _QUESTION = re.compile(
-    rf"in\s+(?:the\s+)?study\s+(?P<doi>\S+?)\s*,\s+(?:is|was)\s+the\s+"
-    rf"(?P<subject>[^;?]{{5,165}}?)\s+(?P<op>{_OPERATORS})\s*(?P<value>{_NUMBER})"
-    rf"\s*(?:%|percent)\s*[?.!]?",
+    rf"{_NAMED_STUDY}\s*,\s+(?:is|was)\s+the\s+"
+    rf"(?P<subject>[^;?]{{5,165}}?)\s+{_THRESHOLD}\s*[?.!]?",
     re.IGNORECASE,
 )
+_CLAIM_PREFIX = re.compile(r"^(?:hypothesis:|(?:draft )?abstract:)\s+", re.I)
+_HYPOTHESIS_PREFIX = re.compile(r"^we (?:also )?hypothesize that\s+", re.I)
+_LEADING_STUDY = re.compile(rf"{_NAMED_STUDY}(?:\s*,\s*|\s+)(?P<body>.+?)\s*[?.!]?", re.I)
+_TRAILING_STUDY = re.compile(rf"(?P<body>.+?)\s+{_NAMED_STUDY}\s*[?.!]?", re.I)
+_SUBJECT = r"(?P<subject>[^,;:!?]{5,165}?)"
+_REWORDED_CLAIM = re.compile(
+    rf"(?P<clause>.+?)\s+{_THRESHOLD}",
+    re.IGNORECASE,
+)
+_CLAUSE_FORMS = (
+    re.compile(rf"(?:is|was)\s+the\s+{_SUBJECT}", re.I),
+    re.compile(rf"the\s+{_SUBJECT}\s+(?:is|was)", re.I),
+)
+_FALL_QUESTION = re.compile(rf"did\s+the\s+{_SUBJECT}\s+fall", re.I)
+_TARGET = r"(?P<target>[^,;:!?]{5,75})"
+_METHOD_RESULT = (
+    r"(?P<method>[a-z]+(?: [a-z]+){0,5})\s+"
+    rf"at\s+(?P<setting>{_SYMBOL}\s*=\s*{_SCOPED_NUMBER})\s+"
+    r"(?:gave|yielded)\s+(?:a|the)\s+(?P<metric>[a-z]+(?: [a-z]+){0,3})"
+)
+_FRONTED_TARGET = re.compile(rf"for\s+{_TARGET},\s+{_METHOD_RESULT}", re.I)
+_TRAILING_TARGET = re.compile(rf"{_METHOD_RESULT}\s+{_THRESHOLD}\s+for\s+{_TARGET}", re.I)
+_DETECTION_FOR = re.compile(r"^(?:detection probability|probability of detection) for ", re.I)
+_REWORDED_CLAUSE_BREAK = re.compile(
+    r"[,;:!?()\[\]\"“”]|\.(?!\d)|n['’]t\b|"
+    r"\b(?:is|are|was|were|has|have|had|did|does|gave|yielded|fall|before|after|"
+    r"because|since|than|compared|caus\w*|effect|led|leads?|show\w*|prov\w*|report\w*|"
+    r"conclud\w*|summari[sz]\w*|suggest\w*|that|which)\b",
+    re.IGNORECASE,
+)
+_QUERY_METHOD = re.compile(r"\busing ([a-z]+(?: +[a-z]+){0,5}) at \b")
 _QUERY_ASSIGNMENT = re.compile(
     rf"(?<![\w.])(?P<parameter>{_SYMBOL})\s*=\s*(?P<value>{_SCOPED_NUMBER}){_NUMBER_END}",
     re.IGNORECASE,
@@ -83,7 +116,7 @@ _WORDS = re.compile(r"[a-z][a-z0-9-]*", re.IGNORECASE)
 _PERCENTAGE = re.compile(rf"(?<![\w.])(?P<value>{_SCOPED_NUMBER})\s*(?:%|percent\b)", re.IGNORECASE)
 _OBSERVED = re.compile(
     rf"\b(?P<predicate>is|was|were|reached|attained|achieved|achieves|saving|saved|yielded|yielding)\s+"
-    rf"(?:(?P<bound>{_SOURCE_BOUNDS})\s+)?(?P<value>{_NUMBER})\s*(?:%|percent\b)",
+    rf"(?:(?P<bound>{_SOURCE_BOUNDS})\s+)?(?P<value>{_SIGNED_PERCENTAGE_NUMBER})\s*(?:%|percent\b)",
     re.IGNORECASE,
 )
 _METRIC_HEAD = re.compile(r"\s+(?:of|for|using|under|on|with|at|in|when)\s+", re.IGNORECASE)
@@ -106,6 +139,7 @@ _SCOPE_TAIL = re.compile(r"^(?:at|for|under|with)\s+", re.IGNORECASE)
 _DIMENSION_PREPOSITION = re.compile(r"\b(?:at|for|under|with|in)\s+(?:(?:a|an|the)\s+)?$", re.IGNORECASE)
 _DIMENSION = r"width|height|length|depth|diameter|thickness|distance|separation|duration|size|mass|frequency"
 _TARGET_STOP = _CONNECTORS | {"is", "are", "was", "were", "measure", "measures", "measuring"}
+WIDTH_ERROR_METRIC = ("mean", "width", "estimation", "error")
 
 
 @dataclass(frozen=True)
@@ -122,6 +156,7 @@ class _Scope:
     metric: tuple[str, ...]
     qualifiers: frozenset[str]
     physical_target: tuple[str, ...]
+    method: str
 
 
 @dataclass(frozen=True)
@@ -204,7 +239,11 @@ def _parameter(match: re.Match) -> tuple[str, Decimal]:
 
 def _condition(match: re.Match) -> tuple[str, str, str, Decimal]:
     entity = match.groupdict().get("entity", "").casefold()
-    return ("scale" if entity else "unit", entity, match["unit"].casefold(), _decimal(match["value"]))
+    unit, value = match["unit"].casefold(), _decimal(match["value"])
+    if entity:
+        return "scale", entity, unit, value
+    meters = convert_scoped_unit(value, unit, "m")
+    return ("unit", "", "m", meters) if meters is not None else ("unit", "", unit, value)
 
 
 def _scope_matches(text: str, assignment: re.Pattern) -> tuple[re.Match, re.Match] | None:
@@ -262,7 +301,9 @@ def _scope(subject: str) -> _Scope | None:
     words = frozenset(_WORDS.findall(other.casefold()))
     condition_value = _condition(condition)
     target = _physical_target(subject[condition.end():]) if condition_value[0] == "unit" else ()
-    return _Scope(_parameter(parameter), condition_value, metric, words - _CONNECTORS, target)
+    method = _QUERY_METHOD.search(subject.casefold())
+    return _Scope(_parameter(parameter), condition_value, metric, words - _CONNECTORS, target,
+                  method[1] if method else "")
 
 
 def _scoped_tail(text: str) -> bool:
@@ -323,21 +364,47 @@ def _reported(text: str, scope: _Scope, title: str) -> _Percentage | None:
     if measured.span("value") != percentages[0].span("value") or not _matches_metric(text, measured, scope.metric):
         return None
     value = _decimal(measured["value"])
-    if 0 <= value <= 100:
+    if scope.metric == WIDTH_ERROR_METRIC or 0 <= value <= 100:
         return _Percentage(value, _SOURCE_RELATIONS[(measured["bound"] or "").casefold()])
     return None
+
+
+def _rewrite_percentage_claim(query: str) -> str:
+    """Recognize alternate word order for one explicit threshold claim."""
+    text = _HYPOTHESIS_PREFIX.sub("", _CLAIM_PREFIX.sub("", query, count=1), count=1)
+    study = _LEADING_STUDY.fullmatch(text) or _TRAILING_STUDY.fullmatch(text)
+    if not study:
+        return ""
+    body = _HYPOTHESIS_PREFIX.sub("", study["body"], count=1)
+    trailing = _TRAILING_TARGET.fullmatch(body)
+    if not (claim := trailing or _REWORDED_CLAIM.fullmatch(body)):
+        return ""
+    if located := trailing or _FRONTED_TARGET.fullmatch(claim["clause"]):
+        subject = f"{located['metric']} for {located['target']} using {located['method']} at {located['setting']}"
+    else:
+        clause = claim["clause"]
+        parsed = next((match for pattern in _CLAUSE_FORMS if (match := pattern.fullmatch(clause))), None)
+        if not parsed and claim["op"].casefold() == "below":
+            parsed = _FALL_QUESTION.fullmatch(clause)
+        if not parsed:
+            return ""
+        subject = parsed["subject"]
+    if _REWORDED_CLAUSE_BREAK.search(subject):
+        return ""
+    subject = _DETECTION_FOR.sub("probability of detecting ", subject, count=1)
+    return f"In study {study['doi']}, was the {subject} {claim['op']} {claim['value']} percent?"
 
 
 def named_percentage_request(
     hypothesis: str, *, normalize: Callable[[str], str],
 ) -> NamedPercentageRequest | None:
     query = normalize(hypothesis)
-    claim = _QUESTION.fullmatch(query)
+    claim = _QUESTION.fullmatch(query) or _QUESTION.fullmatch(_rewrite_percentage_claim(query))
     if not claim or not (doi := normalize_doi(claim["doi"])) or requested_dois_in(query) != (doi,):
         return None
     scope = _scope(claim["subject"])
     limit = _decimal(claim["value"])
-    if scope is None or not 0 <= limit <= 100:
+    if scope is None or (scope.metric != WIDTH_ERROR_METRIC and not 0 <= limit <= 100):
         return None
     return NamedPercentageRequest(doi, scope, _Percentage(limit, _RELATIONS[claim["op"].casefold()]))
 

@@ -4,8 +4,15 @@ import os
 import re
 import unicodedata
 import uuid
+from collections.abc import Callable
 from time import perf_counter
 
+from .arxiv_edition import ArxivEdition, arxiv_metadata
+from .arxiv_review import (
+    ARXIV_OPEN_METHOD, ARXIV_TABLE_METHOD, SCOPE_NOTICE, TABLE_NOTICE, VERSION_NOTICE, arxiv_open_row,
+    arxiv_table_finding, arxiv_table_row, arxiv_target, asks_for_arxiv_table,
+)
+from .arxiv_table import arxiv_table_request, arxiv_table_result
 from .benchmarks import PROFILES, starter_for, workload
 from .evidence_scope import (
     qualify_caption_outcome, qualify_context_only_consensus, qualify_joint_paper_attribution, qualify_single_paper_conflict,
@@ -20,7 +27,10 @@ from .metric_period_scope import prefer_named_rmse_month
 from .model_client import ModelUnavailable, json_response
 from .named_percentage import PercentageProof, citation_identity, named_percentage_request, verify_named_percentage
 from .numeric_latency import compare_latency, latency_threshold, qualify_latency_row
-from .parser import load_paper
+from .parser import PmcTableSource, load_paper, load_pmc_table_bytes
+from .publisher_prose_review import analyze_publisher_prose, publisher_prose_intent
+from .publisher_review import analyze_publisher_table
+from .publisher_table import publisher_table_intent
 from .quantization_scope import (
     correct_context_length, note_cache_precision, qualify_cache_precision, qualify_fp4_cache_scope, qualify_weight_scope,
     qualify_weight_findings,
@@ -29,8 +39,9 @@ from .rmse_pdf_retrieval import locate_scoped_rmse, named_rmse_request
 from .rmse_review import qualify_rmse_paper, synthesize_rmse
 from .schemas import (
     AnalysisResponse, AnalysisStats, Evidence, MatrixRow,
-    Paper, PaperFinding, PaperSetup, Risk,
+    Paper, PaperFinding, PaperSetup, Risk, TableComputation, TableMeasurement,
 )
+from .structured_percentage_table import ReportedPercentageTableProof, prove_named_percentage_table, supports_percentage_table
 
 
 WORD = re.compile(r"[a-z0-9][a-z0-9-]{2,}", re.I)
@@ -497,6 +508,7 @@ def _paper(document: dict, evidence: list[Evidence], setup: PaperSetup | None = 
         source_provenance=document.get("source_provenance", []),
         year=document.get("year"), url=document.get("url") or "", pdf_url=document.get("pdf_url") or "",
         doi=document.get("doi") or "", provenance=document.get("fulltext_format") or document.get("provenance") or "metadata",
+        arxiv_version=document.get("arxiv_version"),
         figures=document.get("figures", []), setup=setup or PaperSetup(), evidence=evidence,
         findings=findings or [], setup_evidence=setup_evidence or {},
     )
@@ -602,6 +614,51 @@ def _with_verified_percentage(paper: Paper, hypothesis: str, proof: PercentagePr
     })
 
 
+async def _table_percentage_proof(document: dict, hypothesis: str) -> PercentageProof | None:
+    source = document.get("pmc_table_source")
+    if not isinstance(source, PmcTableSource) or normalize_doi(document.get("doi")) != source.doi:
+        return None
+    request = named_percentage_request(hypothesis, normalize=normalize)
+    if request is None or request.doi != source.doi or not supports_percentage_table(request):
+        return None
+    data = await load_pmc_table_bytes(source)
+    if not data:
+        return None
+    result = await asyncio.to_thread(prove_named_percentage_table, data, hypothesis, normalize=normalize)
+    if result is None or (result.doi, result.pmcid, result.version) != (source.doi, source.pmcid, source.version):
+        return None
+    direction = "supports" if result.stance == "SUPPORTS" else "refutes"
+    if isinstance(result, ReportedPercentageTableProof):
+        measurement = TableMeasurement(
+            value=result.value, unit=result.unit, metric_header=result.metric_header,
+            row_header=result.row_header, row_value=result.row_value, column_header=result.column_header,
+        )
+        evidence = Evidence(
+            paper_id=document["paper_id"], source_badge="PMC open-access table", stance=result.stance,
+            quote="", locator=result.locator, url=result.url, table_measurement=measurement,
+        )
+        summary = (
+            f"The table reports a mean width estimation error of {result.value}{result.unit} at "
+            f"{result.column_header} and {result.row_header} = {result.row_value}. "
+            f"The reported value {direction} the requested condition of {request.threshold.describe()}."
+        )
+        return PercentageProof(evidence, result.stance, summary)
+    computation = TableComputation(
+        hits=result.hits, measurements=result.measurements, row_header=result.row_header,
+        row_value=result.row_value, column_header=result.column_header, denominator_header=result.denominator_header,
+    )
+    evidence = Evidence(
+        paper_id=document["paper_id"], source_badge="PMC open-access table", stance=result.stance,
+        quote="", locator=result.locator, url=result.url, table_computation=computation,
+    )
+    summary = (
+        f"The table gives {result.hits} detections in {result.measurements} measurements at {result.column_header} "
+        f"and {result.row_header} = {result.row_value}. The computed rate is about {float(result.percentage):.1f}%. "
+        f"The exact ratio {direction} the requested condition of {request.threshold.describe()}."
+    )
+    return PercentageProof(evidence, result.stance, summary)
+
+
 async def _extract(document: dict, hypothesis: str, gate: asyncio.Semaphore) -> tuple[Paper, str]:
     full_pages = _scored_pages(document, hypothesis, text_limit=None)
     if not full_pages:
@@ -614,6 +671,8 @@ async def _extract(document: dict, hypothesis: str, gate: asyncio.Semaphore) -> 
             document, hypothesis, normalize=normalize,
             cite=lambda quote, locator: cite_quote(document, quote, locator),
         )
+        if proof is None:
+            proof = await _table_percentage_proof(document, hypothesis)
     if rmse_request and normalize_doi(document.get("doi")) == rmse_request.doi:
         measurement = locate_scoped_rmse(
             document, hypothesis, normalize=normalize, cite=lambda quote, locator: cite_quote(document, quote, locator),
@@ -680,7 +739,7 @@ async def _extract(document: dict, hypothesis: str, gate: asyncio.Semaphore) -> 
 
 
 def _query_text(hypothesis: str) -> str:
-    short = re.split(r"[.!?\n]", hypothesis.strip(), maxsplit=1)[0]
+    short = re.split(r"[.!?](?=\s|$)|\n", hypothesis.strip(), maxsplit=1)[0]
     return " ".join(short.split()[:18])[:200] or hypothesis[:180]
 
 
@@ -821,7 +880,11 @@ def _qualify_requested_study_scope(
 
 
 def _fallback_matrix(papers: list[Paper], named_paper_ids: set[str] | None) -> list[MatrixRow]:
-    evidence = [item for paper in papers[:5] for item in paper.evidence[:1]]
+    evidence = []
+    for paper in papers[:5]:
+        first = next((item for item in paper.evidence if item.table_computation is None and item.table_measurement is None), None)
+        if first is not None:
+            evidence.append(first)
     row = MatrixRow(
         dimension="What the available sources establish",
         status="UNTESTED",
@@ -866,7 +929,8 @@ def _verified_percentage_finding(
         item for paper in papers if normalize_doi(paper.doi) == doi
         for item in paper.findings
         if item._verified_percentage_hypothesis == hypothesis
-        and item.evidence.verified and item.evidence.paper_id == paper.paper_id
+        and (item.evidence.verified or item.evidence.table_computation is not None or item.evidence.table_measurement is not None)
+        and item.evidence.paper_id == paper.paper_id
         and item.evidence.stance in {"SUPPORTS", "REFUTES"} and item.evidence in paper.evidence
     ]
     return confirmed[0] if len(confirmed) == 1 else None
@@ -1071,32 +1135,134 @@ def _review_setting(name: str, default: int, upper: int) -> int:
     return value if 1 <= value <= upper else default
 
 
-async def analyze(hypothesis: str, domain: str) -> AnalysisResponse:
+def _ignore_progress(_stage: str) -> None:
+    pass
+
+
+async def _analyze_versioned_arxiv(
+    hypothesis: str, domain: str, edition: ArxivEdition | None, on_stage: Callable[[str], None],
+) -> AnalysisResponse:
+    started = perf_counter()
+    papers = []
+    rows = [arxiv_open_row(SCOPE_NOTICE)]
+    reports = []
+    risks = []
+    controls = {}
+    extraction = "no versioned source reviewed"
+    synthesis = ARXIV_OPEN_METHOD
+    retrieved = reviewed = started
+
+    if edition:
+        table = asks_for_arxiv_table(hypothesis)
+        request = arxiv_table_request(hypothesis) if table else None
+        on_stage("literature_search")
+        document = await load_paper(
+            arxiv_metadata(edition), arxiv_edition=edition, retain_arxiv_table_source=request is not None,
+        )
+        retrieved = perf_counter()
+        bound = document.get("arxiv_version") == edition.pin and normalize_doi(document.get("doi")) == edition.doi
+        report = {
+            "source": "arXiv", "state": "ok" if bound else "unavailable",
+            "detail": f"arXiv:{edition.pin} retrieved directly." if bound else f"The exact arXiv:{edition.pin} source could not be verified.",
+        }
+        reports = [report]
+        paper = _paper(document if bound else arxiv_metadata(edition), [])
+        if not bound:
+            rows = [arxiv_open_row(VERSION_NOTICE)]
+            reviewed = perf_counter()
+        elif table:
+            on_stage("paper_review")
+            html = document.get("arxiv_table_html")
+            source_url = document.get("arxiv_table_url")
+            result = await asyncio.to_thread(arxiv_table_result, html, request) if (
+                request and isinstance(html, str) and source_url == edition.html_url
+            ) else None
+            reviewed = perf_counter()
+            on_stage("cross_paper_synthesis")
+            if result:
+                finding = arxiv_table_finding(paper, edition, result)
+                paper.evidence = [finding.evidence]
+                paper.findings = [finding]
+                rows = [arxiv_table_row(finding.evidence)]
+                extraction = "versioned arXiv HTML"
+                synthesis = ARXIV_TABLE_METHOD
+            else:
+                rows = [arxiv_open_row(TABLE_NOTICE)]
+                extraction = "requested edition retrieved"
+        else:
+            on_stage("paper_review")
+            paper, extraction = await _extract(document, hypothesis, asyncio.Semaphore(1))
+            reviewed = perf_counter()
+            on_stage("cross_paper_synthesis")
+            rows, risks, controls, synthesis = await synthesize(hypothesis, [paper])
+        papers = [paper]
+
+    finished = perf_counter()
+    return AnalysisResponse(
+        query_id=uuid.uuid4().hex, hypothesis=hypothesis, domain=domain, papers=papers,
+        synthesis_matrix=rows, premortem_risks=risks, starter_code=starter_for(hypothesis, controls),
+        source_reports=reports, warnings=[f"Extraction: {extraction}. Synthesis: {synthesis}."],
+        stats=AnalysisStats(
+            papers_analyzed=sum(bool(paper.evidence) for paper in papers), paper_candidates=len(papers),
+            institutes_queried=[report["source"] for report in reports],
+            contradictions_found=sum(row.status == "CONTRADICTION" for row in rows),
+            stage_seconds={
+                "literature_search": round(retrieved - started, 3),
+                "paper_review": round(reviewed - retrieved, 3),
+                "cross_paper_synthesis": round(finished - reviewed, 3),
+                "total": round(finished - started, 3),
+            },
+        ),
+    )
+
+
+async def analyze(
+    hypothesis: str, domain: str, *, on_stage: Callable[[str], None] = _ignore_progress,
+) -> AnalysisResponse:
+    editions, edition = arxiv_target(hypothesis)
+    if editions:
+        return await _analyze_versioned_arxiv(hypothesis, domain, edition, on_stage)
+    if table_key := publisher_table_intent(hypothesis):
+        return await analyze_publisher_table(hypothesis, domain, table_key, on_stage)
+    if scoped_article := publisher_prose_intent(hypothesis):
+        return await analyze_publisher_prose(hypothesis, domain, scoped_article, on_stage, cite=cite_quote)
     paper_limit = _review_setting("LIVE_PAPER_LIMIT", DEFAULT_PAPER_LIMIT, 12)
     concurrency = _review_setting("LIVE_EXTRACT_CONCURRENCY", DEFAULT_EXTRACT_CONCURRENCY, 4)
     query_id = uuid.uuid4().hex
     started = perf_counter()
+    on_stage("query_expansion")
     queries, expansion = await _queries(hypothesis, domain)
     expanded_at = perf_counter()
     # Lowering the review cap must not narrow the results requested from each provider.
     requested_dois = requested_dois_in(hypothesis)[:paper_limit]
     exact = {"requested_dois": requested_dois} if requested_dois else {}
+    on_stage("literature_search")
     found, reports = await search_papers(queries, limit=max(DEFAULT_PAPER_LIMIT, paper_limit), **exact)
     searched_at = perf_counter()
     parser_gate = asyncio.Semaphore(4)
     model_gate = asyncio.Semaphore(concurrency)
+    percentage = named_percentage_request(hypothesis, normalize=normalize)
+    scoped = named_rmse_request(hypothesis) or percentage
+    retain_table_source = percentage is not None and supports_percentage_table(percentage)
 
     async def review_paper(paper: dict) -> tuple[Paper, str]:
         async with parser_gate:
             try:
-                document = await load_paper(paper)
+                if scoped and normalize_doi(paper.get("doi")) == scoped.doi:
+                    document = await load_paper(
+                        paper, scoped_doi=scoped.doi, retain_pmc_table_source=retain_table_source,
+                    )
+                else:
+                    document = await load_paper(paper)
             except (OSError, ValueError, TimeoutError):
                 document = {**paper, "pages": [], "figures": [], "provenance": "metadata"}
         return await _extract(document, hypothesis, model_gate)
 
+    on_stage("paper_review")
     extraction = await asyncio.gather(*(review_paper(paper) for paper in found[:paper_limit]))
     reviewed_at = perf_counter()
     papers = [paper for paper, _ in extraction]
+    on_stage("cross_paper_synthesis")
     rows, risks, controls, synthesizer = await synthesize(hypothesis, papers)
     if synthesizer == VERIFIED_PERCENTAGE_METHOD:
         confirmed_paper_id = rows[0].evidence[0].paper_id
@@ -1123,6 +1289,7 @@ async def analyze(hypothesis: str, domain: str) -> AnalysisResponse:
         source_reports=reports, warnings=warnings,
         stats=AnalysisStats(
             papers_analyzed=len([paper for paper in papers if paper.evidence]),
+            paper_candidates=len(found),
             institutes_queried=[report["source"] for report in reports],
             contradictions_found=sum(row.status == "CONTRADICTION" for row in rows),
             stage_seconds={

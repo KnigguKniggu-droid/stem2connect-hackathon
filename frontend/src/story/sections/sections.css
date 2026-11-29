@@ -45,7 +45,7 @@
 .st-sources .st-src-cap { margin: 0 0 10px; }
 .st-sources .st-src-note { margin: 0 0 28px; max-width: 40ch; color: var(--ink-2); }
 .st-sources .st-stance { display: inline-block; font-size: .78em; line-height: 1; transform: translateY(-.08em); }
-/* the stance shapes stay ink in running text: coloured type only inside stance chips (STORY.md) */
+/* the stance shapes stay ink in running text: coloured type only inside stance chips */
 .st-sources .st-src-list { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--rule); }
 .st-sources .st-src-list > li { padding: 14px 0 17px; border-top: 1px solid var(--rule); }
 .st-sources .st-src-name { display: block; font-size: var(--st-row-name); font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; color: var(--ink); }

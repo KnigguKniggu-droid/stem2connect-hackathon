@@ -1,11 +1,12 @@
 """Build a named-study RMSE decision from a verified result and its conditions."""
 
-from decimal import Decimal
+from decimal import Decimal, localcontext
 from operator import ge, gt, le, lt
 
 from .fetcher import normalize_doi
 from .rmse_pdf_retrieval import NamedRmseRequest, ScopedRmseMeasurement
 from .schemas import Evidence, MatrixRow, Paper, PaperFinding, Risk
+from .scoped_units import convert_scoped_unit
 
 # Change these tags when the checks required to trust a saved comparison change.
 VERIFIED_RMSE_METHOD = "verified named RMSE comparison (scope v2)"
@@ -22,19 +23,22 @@ def _key(evidence: Evidence) -> tuple[str, str, str, str]:
     return evidence.paper_id, evidence.locator, evidence.quote, evidence.url
 
 
-def _decision(request: NamedRmseRequest, value: Decimal) -> tuple[str, str] | None:
+def _decision(request: NamedRmseRequest, value: Decimal, unit: str) -> tuple[str, str] | None:
     relation = _RELATIONS.get(request.operator)
-    if relation is None:
+    cutoff = convert_scoped_unit(request.threshold, request.unit, unit)
+    if relation is None or cutoff is None:
         return None
     compare, phrase = relation
-    # Avoid turning a value rounded in the source into a precise boundary claim.
-    half_digit = Decimal("0.5").scaleb(value.as_tuple().exponent)
-    lower = compare(max(Decimal(0), value - half_digit), request.threshold)
-    upper = compare(value + half_digit, request.threshold)
+    # Check the rounding interval in the original unit used by the source.
+    with localcontext() as context:
+        context.prec = max(context.prec, len(value.as_tuple().digits) + 1)
+        half_digit = Decimal("0.5").scaleb(value.as_tuple().exponent)
+        lower = compare(max(Decimal(0), value - half_digit), cutoff)
+        upper = compare(value + half_digit, cutoff)
     if lower != upper:
         return None
     direction = "SUPPORTS" if lower else "REFUTES"
-    result = f"The study reports {value:f} {request.unit} RMSE for the cited conditions."
+    result = f"The study reports {value:f} {unit} RMSE for the cited conditions."
     outcome = "satisfies" if lower else "rules out"
     conclusion = f"The reported value {outcome} an RMSE {phrase} {request.threshold:f} {request.unit}."
     return direction, f"{result} {conclusion}"
@@ -62,7 +66,7 @@ def qualify_rmse_paper(
             if _key(item) not in used:
                 sources.append(item)
                 used.add(_key(item))
-        if decision := _decision(request, measurement.value):
+        if decision := _decision(request, measurement.value, measurement.unit):
             stance, summary = decision
             sources[0] = source.model_copy(update={"stance": stance})
             finding = PaperFinding(kind="CLAIM", summary=summary, evidence=sources[0])

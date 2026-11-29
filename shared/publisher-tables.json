@@ -1,0 +1,49 @@
+{
+  "sensors-soil-table-5": {
+    "doi": "10.3390/s26113291",
+    "title": "Field Performance and Calibration Strategies for Low-Cost Capacitive Soil Moisture Sensors",
+    "year": 2026,
+    "label": "Table 5",
+    "source": "Sensors",
+    "article_url": "https://www.mdpi.com/1424-8220/26/11/3291",
+    "url": "https://zenodo.org/records/20643048/preview/sensors-26-03291.pdf#page=12",
+    "provenance": "publisher_pdf",
+    "source_format": "PDF",
+    "units": ["m³/m³"]
+  },
+  "wes-lg-table-5": {
+    "doi": "10.5194/wes-11-3273-2026",
+    "source": "Wind Energy Science",
+    "title": "Annual wake impacts in and between wind farm clusters – Part 1: WRF-simulated wake losses for different atmospheric conditions",
+    "year": 2026,
+    "label": "Table 5",
+    "url": "https://wes.copernicus.org/articles/11/3273/2026/#Ch1.T5",
+    "xml_url": "https://wes.copernicus.org/articles/11/3273/2026/wes-11-3273-2026.xml",
+    "xml_table_id": "T5",
+    "units": ["m/s", "°"]
+  },
+  "wes-wake-table-d2": {
+    "doi": "10.5194/wes-9-495-2024",
+    "source": "Wind Energy Science",
+    "title": "Measurement-driven large-eddy simulations of a diurnal cycle during a wake-steering field campaign",
+    "year": 2024,
+    "label": "Table D2",
+    "url": "https://wes.copernicus.org/articles/9/495/2024/#App1.Ch1.S4.T5",
+    "xml_url": "https://wes.copernicus.org/articles/9/495/2024/wes-9-495-2024.xml",
+    "xml_table_id": "App1.Ch1.S4.T5",
+    "units": ["m/s"]
+  },
+  "amt-beijing-table-3": {
+    "doi": "10.5194/amt-18-4871-2025",
+    "source": "Atmospheric Measurement Techniques",
+    "title": "A 30-month field evaluation of low-cost CO2 sensors using a reference instrument",
+    "year": 2025,
+    "label": "Table 3",
+    "url": "https://amt.copernicus.org/articles/18/4871/2025/#Ch1.T3",
+    "xml_url": "https://amt.copernicus.org/articles/18/4871/2025/amt-18-4871-2025.xml",
+    "xml_sha256": "f10ccf07ed6f6a238506926e38af817c4969c2793e986c4513042bf28b25c480",
+    "xml_table_id": "T3",
+    "units": ["ppm"],
+    "standard_deviation": true
+  }
+}

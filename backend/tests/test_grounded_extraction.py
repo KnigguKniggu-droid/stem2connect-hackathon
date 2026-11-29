@@ -352,10 +352,18 @@ class SynthesisRefreshTests(unittest.TestCase):
         paper = next(item for item in analysis.papers if item.figures and any(
             item.paper_id in {entry.paper_id for entry in row.evidence} for row in analysis.synthesis_matrix
         ))
-        payload = {"query_id": analysis.query_id, "figure_audits": [{
-            "paper_id": paper.paper_id, "figure_id": paper.figures[0].figure_id,
-            "predicted_class": "Visual suggestion", "confidence": 0.7, "is_anomalous": True,
-        }]}
+        original_figure = paper.figures[0]
+        below_cutoff = original_figure.model_copy(update={"figure_id": "low-confidence"})
+        clean = original_figure.model_copy(update={"figure_id": "clean"})
+        paper.figures = [original_figure, below_cutoff, clean]
+        payload = {"query_id": analysis.query_id, "figure_audits": [
+            {"paper_id": paper.paper_id, "figure_id": original_figure.figure_id,
+             "predicted_class": "Visual suggestion", "confidence": 0.65, "is_anomalous": True},
+            {"paper_id": paper.paper_id, "figure_id": below_cutoff.figure_id,
+             "predicted_class": "Uncertain pattern", "confidence": 0.64, "is_anomalous": True},
+            {"paper_id": paper.paper_id, "figure_id": clean.figure_id,
+             "predicted_class": "Clean Monotonic Convergence", "confidence": 0.91, "is_anomalous": True},
+        ]}
         before = analysis.model_dump()
         with (
             patch("backend.main.load_analysis", return_value=analysis),
@@ -367,18 +375,69 @@ class SynthesisRefreshTests(unittest.TestCase):
         synthesizer.assert_not_awaited()
         save_analysis.assert_called_once()
         value = response.json()
-        self.assertEqual(value["stats"]["figures_audited"], 1)
+        self.assertEqual(value["stats"]["figures_audited"], 3)
+        self.assertEqual(value["stats"]["anomalous_figures_flagged"], 1)
+        saved_paper = next(item for item in value["papers"] if item["paper_id"] == paper.paper_id)
+        self.assertEqual(
+            [figure["tm_audit"] for figure in saved_paper["figures"]],
+            [{**{key: flag[key] for key in ("predicted_class", "confidence")}, "is_anomalous": index == 0}
+             for index, flag in enumerate(payload["figure_audits"])],
+        )
         self.assertEqual(value["premortem_risks"], before["premortem_risks"])
         self.assertEqual(value["starter_code"], before["starter_code"])
         for old, new in zip(before["synthesis_matrix"], value["synthesis_matrix"], strict=True):
             note = new.pop("visual_audit_note")
             related = any(entry["paper_id"] == paper.paper_id for entry in old["evidence"])
             if related:
-                self.assertIn("Visual suggestion (70%)", note)
+                self.assertEqual(
+                    note, "Browser plot suggestions for review: Visual suggestion (65%); Clean Monotonic Convergence (91%)",
+                )
             else:
                 self.assertEqual(note, old["visual_audit_note"])
             old.pop("visual_audit_note")
             self.assertEqual(old, new)
+
+    def test_reopened_result_restores_plot_cutoff_without_rewriting_cached_evidence(self):
+        query_id = "3" * 32
+        analysis = load_preset("quantization").model_copy(update={"query_id": query_id, "mode": "live"})
+        paper = next(item for item in analysis.papers if item.figures)
+        related = next(row for row in analysis.synthesis_matrix if any(
+            item.paper_id == paper.paper_id for item in row.evidence
+        ))
+        authored = "Review the panel labels before comparing these plots."
+        legacy = "Browser plot suggestions for review: Uncertain pattern (51%)"
+        related.visual_audit_note = legacy
+        analysis.synthesis_matrix = [
+            related,
+            related.model_copy(update={"visual_audit_note": authored}),
+            related.model_copy(update={"evidence": [], "visual_audit_note": legacy}),
+        ]
+        paper.figures[0].tm_audit = {
+            "predicted_class": "Uncertain pattern", "confidence": 0.51, "is_anomalous": True,
+        }
+        analysis.stats.anomalous_figures_flagged = 1
+        saved = analysis.model_dump_json()
+        with TemporaryDirectory() as directory:
+            cache = Path(directory)
+            result_path = cache / f"{query_id}.json"
+            result_path.write_text(saved, encoding="utf-8")
+            markers = cache / ".jobs"
+            markers.mkdir()
+            (markers / f"{query_id}.json").write_text(json.dumps({
+                "fingerprint": "a" * 64, "elapsed_seconds": 1,
+            }), encoding="utf-8")
+            with patch("backend.main.CACHE", cache), TestClient(app) as client:
+                response = client.get(f"/api/analysis-jobs/{query_id}/result")
+            self.assertEqual(result_path.read_text(encoding="utf-8"), saved)
+
+        self.assertEqual(response.status_code, 200)
+        value = response.json()
+        self.assertEqual(value["stats"]["figures_audited"], 1)
+        self.assertEqual(value["stats"]["anomalous_figures_flagged"], 0)
+        self.assertEqual(
+            [row["visual_audit_note"] for row in value["synthesis_matrix"]], ["", authored, legacy],
+        )
+        self.assertEqual(value["synthesis_matrix"][0]["evidence"], [item.model_dump() for item in related.evidence])
 
     def test_refresh_preserves_prior_rows_on_failure_and_updates_method_on_success(self):
         client = TestClient(app)

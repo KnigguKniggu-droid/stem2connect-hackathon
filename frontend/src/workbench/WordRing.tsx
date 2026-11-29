@@ -5,10 +5,8 @@ import { createWordRing } from '@/story/mark/vendor/word-ring.js';
 import './wordring.css';
 
 // I5-C7 (William's own earlier work, after olhalazarieva.com), as the one live-search wait in the workbench centre pane.
-// Not a page loader: it shows only while a live search runs (minutes), has no progress number (the server reports
-// none) and no self-hide. The vendor code lives with the other replica ports in src/story/mark/vendor/.
-// Words, both ≤ 25 characters, from the repo: the five adapters in backend/fetcher.py, and the QuestionPanel stages.
-const OUTER = 'Checking five sources';
+// This ring accompanies the search's reported stage and elapsed time.
+const OUTER = 'Research in progress';
 const INNER = 'search · read · compare';
 
 function clock(total: number) {
@@ -62,7 +60,6 @@ export function WordRing({ elapsedSeconds, startedAt }: { elapsedSeconds?: numbe
         </g>
       </svg>
     </div>
-    <p className="wordring__sr">{OUTER}: search, read, compare.</p>
     <p className="wordring__note">Live search can take several minutes.</p>
     {seconds != null && <p className="wordring__time"><span className="wordring__num">{clock(seconds)}</span> elapsed</p>}
   </div>;

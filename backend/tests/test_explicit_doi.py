@@ -75,6 +75,7 @@ class RequestedDoiTests(unittest.IsolatedAsyncioTestCase):
         with (
             patch.object(fetcher, "ADAPTERS", (("OpenAlex", broad), ("CORE", broad))),
             patch.object(fetcher, "_openalex_doi", exact),
+            patch.object(fetcher, "_crossref_doi", AsyncMock(return_value=[])),
         ):
             papers, reports = await fetcher.search_papers(["generic maize"],
                                                         requested_dois=(DOI, PUBLISHED))

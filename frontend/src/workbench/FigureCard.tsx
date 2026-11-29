@@ -16,8 +16,9 @@ function resolve(figure: Figure, audit?: AuditState): { result?: PlotAudit; pend
 export function FigureThumb({ paper, figure, audit, onOpen }: { paper: Paper; figure: Figure; audit?: AuditState; onOpen: (trigger: HTMLButtonElement) => void }) {
   const url = safeUrl(figure.image_url);
   const { result, pending } = resolve(figure, audit);
+  const suggestion = result && (result.confidence < PLOT_FLAG_THRESHOLD ? 'no confident pattern match' : `suggested ${result.predicted_class}`);
   const [broken, setBroken] = useState(false);
-  return <button type="button" className="thumb" onClick={(event) => onOpen(event.currentTarget)} aria-label={`Figure from ${paper.title}${result ? `, suggested ${result.predicted_class}` : ''}`}>
+  return <button type="button" className="thumb" onClick={(event) => onOpen(event.currentTarget)} aria-label={`Figure from ${paper.title}${suggestion ? `, ${suggestion}` : ''}`}>
     {url && !broken
       // eslint-disable-next-line @next/next/no-img-element
       ? <img src={url} alt="" loading="lazy" onError={() => setBroken(true)} />
@@ -46,12 +47,12 @@ export function FigureCard({ paper, figure, audit }: { paper: Paper; figure: Fig
       <p className="fig-caption">{figure.caption || figure.figure_id}</p>
       {locator && (pageUrl ? <a className="locator" href={pageUrl} target="_blank" rel="noreferrer">{locator}<ArrowUpRight size={13} aria-hidden="true" /></a> : <span className="locator">{locator}</span>)}
       <div className={`suggest ${result?.is_anomalous ? 'suggest-flag' : ''}`}>
-        <span className="label-s"><ScanLine size={13} aria-hidden="true" /> Plot classifier suggests</span>
+        <span className="label-s"><ScanLine size={13} aria-hidden="true" /> {below ? 'Plot classifier' : 'Plot classifier suggests'}</span>
         {pending && <p className="hint"><LoaderCircle size={12} className="spin" aria-hidden="true" /> Classifying in your browser…</p>}
         {error && !result && <p className="hint">{error}</p>}
         {!pending && !error && !result && <p className="hint">Not classified yet.</p>}
         {result && <>
-          <p className="suggest-class">{result.predicted_class}</p>
+          <p className="suggest-class">{below ? 'No confident pattern match' : result.predicted_class}</p>
           <div className="meter" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Classifier confidence"><span style={{ width: `${pct}%` }} /><i style={{ left: `${PLOT_FLAG_THRESHOLD * 100}%` }} aria-hidden="true" /></div>
           <p className="hint num">{pct.toFixed(1)}% confidence · {result.is_anomalous ? 'flagged for review' : below ? `below the ${PLOT_FLAG_THRESHOLD * 100}% flag line` : 'no flag'}</p>
           <p className="hint">A suggestion about how the plot looks, from a Teachable Machine model running in your browser. Check the figure yourself.</p>

@@ -1,7 +1,8 @@
 import bundledPresets from '../../../shared/presets.json';
+import plotAuditPolicy from '../../../shared/plot-audit.json';
 
-export type SourceState = 'ok' | 'no_results' | 'partial' | 'unavailable' | 'auth_required' | 'rate_limited' | 'cached' | 'catalog';
-export type SourceQueryReport = { query: string; state: SourceState; count: number };
+export type SourceState = 'ok' | 'no_results' | 'partial' | 'unavailable' | 'auth_required' | 'rate_limited' | 'deferred' | 'cached' | 'catalog';
+export type SourceQueryReport = { query: string; state: SourceState; count: number; detail?: string | null };
 export type SourceReport = { source: string; state: SourceState; detail?: string; queries?: SourceQueryReport[] };
 export type PlotAudit = { predicted_class: string; confidence: number; is_anomalous: boolean };
 export type Figure = { figure_id: string; image_url: string; caption: string; page?: number | null; locator?: string | null; tm_audit?: PlotAudit | null };
@@ -25,12 +26,14 @@ export type PaperSource = {
   pdf_url?: string | null;
   license?: string | null;
   institutions?: string[];
+  repositories?: { id: string; name: string }[];
   venue?: string | null;
   citation_count?: number | null;
 };
 export type Paper = {
   paper_id: string;
   doi?: string | null;
+  arxiv_version?: string | null;
   title: string;
   sources: string[];
   source_provenance?: PaperSource[];
@@ -45,12 +48,34 @@ export type Paper = {
   figures: Figure[];
   evidence?: Evidence[];
 };
+export type TableComputation = {
+  hits: number;
+  measurements: number;
+  row_header: string;
+  row_value: string;
+  column_header: string;
+  denominator_header: string;
+};
+export type TableMeasurement = {
+  value: string;
+  unit: '%' | 'm/s' | '°' | 'ppm' | 'm³/m³';
+  metric_header: string;
+  row_header: string;
+  row_value: string;
+  column_header: string;
+  arxiv_version?: string | null;
+  publisher_table?: string | null;
+  ci95_half_width?: string | null;
+  standard_deviation?: string | null;
+};
 export type Evidence = {
   paper_id: string;
   source_badge: string;
   stance: 'SUPPORTS' | 'REFUTES' | 'QUALIFIES' | string;
   quote: string;
   citation_summary?: string | null;
+  table_computation?: TableComputation | null;
+  table_measurement?: TableMeasurement | null;
   page?: number | null;
   verified: boolean;
   url?: string | null;
@@ -92,7 +117,8 @@ export type Analysis = {
   warnings?: string[];
   source_reports?: SourceReport[];
   stats: {
-    papers_analyzed: number;
+    papers_analyzed?: number;
+    paper_candidates?: number;
     institutes_queried: string[];
     contradictions_found: number;
     figures_audited: number;
@@ -110,8 +136,9 @@ export type DatasetResponse = { datasets: Dataset[]; sources: SourceReport[] };
 export type Benchmark = { results: { label: string; value: number | string; unit?: string | null }[]; notes: string[] };
 
 export const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || '').replace(/\/+$/, '');
-export const PLOT_FLAG_THRESHOLD = 0.65;
-export const INSTITUTES = ['arXiv', 'OpenAlex', 'Semantic Scholar', 'CORE', 'NIH/PMC'];
+export const PLOT_FLAG_THRESHOLD = plotAuditPolicy.flag_threshold;
+export const PLOT_CLEAN_CLASS = plotAuditPolicy.clean_class;
+export const INSTITUTES = ['arXiv', 'OpenAlex', 'Semantic Scholar', 'CORE', 'NIH/PMC', 'OpenAIRE', 'Europe PMC', 'DataCite'];
 export const FALLBACK_PRESETS: Preset[] = bundledPresets;
 
 /** A failed API response. The message is the server's detail (or "API returned <status>"); status is kept for callers
@@ -157,7 +184,7 @@ export function findingTone(status: string) {
 export const SOURCE_LABELS: Record<SourceState, string> = {
   ok: 'Available', no_results: 'No matches', partial: 'Partial results',
   unavailable: 'Unavailable', auth_required: 'Key required', rate_limited: 'Rate limited',
-  cached: 'Cached', catalog: 'Catalog link',
+  deferred: 'Not sent', cached: 'Cached', catalog: 'Catalog link',
 };
 
 const PATCH_MARKER = /^([\t ]*)# VERITASLAB_RISK_PATCHES[\t ]*$/m;

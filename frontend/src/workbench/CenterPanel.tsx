@@ -1,15 +1,16 @@
 'use client';
 
 import { useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type SyntheticEvent } from 'react';
-import { ArrowRight, Check, CircleSlash, KeyRound, LoaderCircle, ScanLine, ShieldCheck, TriangleAlert, X } from 'lucide-react';
+import { ArrowRight, Check, CircleSlash, KeyRound, LoaderCircle, ScanLine, ShieldCheck, Table2, TriangleAlert, X } from 'lucide-react';
 import {
-  cellEvidence, citedSummary, combineStances, hasMatchedQuote, INSTITUTES, matrixColumns, methodRows, PLOT_FLAG_THRESHOLD, shortTitle, SOURCE_LABELS, STANCE_META, statusMeta,
-  type Analysis, type DrawerTarget, type Finding, type Origin, type Paper, type SourceState, type Stance,
+  cellEvidence, citedSummary, combineStances, computedTable, hasMatchedQuote, INSTITUTES, matrixColumns, measuredTable, methodRows, PLOT_FLAG_THRESHOLD, shortTitle, SOURCE_LABELS, STANCE_META, statusMeta,
+  type Analysis, type DrawerTarget, type Finding, type Origin, type Paper, type SourceQueryReport, type SourceState, type Stance,
   provenanceLabel,
 } from './model';
 import { figureKey, type AuditState, type OpenEvidence } from './Workbench';
 import { FigureThumb } from './FigureCard';
 import { WordRing } from './WordRing';
+import { jobProgressLabel, type JobProgress } from './analysisJobs';
 import { useArrival, useTicker } from './motion';
 
 type Tab = 'matrix' | 'methods' | 'studies';
@@ -127,10 +128,14 @@ function Matrix({ analysis, rows, columns, flagged, assemble, openTarget, onOpen
             if (!stance) return <td key={paper.paper_id}><span className="cell cell-empty" style={delay(rowStart + (c + 1) * cellStep)} data-r={r} data-c={c} tabIndex={-1} aria-label={`${paper.title}: no excerpt for this finding`}>·</span></td>;
             const verified = analysis.mode !== 'mock' && items.some(hasMatchedQuote);
             const summaries = analysis.mode === 'mock' ? 0 : items.filter(citedSummary).length;
-            const excerpts = items.length - summaries;
+            const tables = analysis.mode === 'mock' ? 0 : items.filter(computedTable).length;
+            const measurements = analysis.mode === 'mock' ? 0 : items.filter(measuredTable).length;
+            const excerpts = items.length - summaries - tables - measurements;
             const contents = [
               excerpts && `${excerpts} excerpt${excerpts === 1 ? '' : 's'}`,
               summaries && `${summaries} cited ${summaries === 1 ? 'summary' : 'summaries'}`,
+              tables && `${tables} table calculation${tables === 1 ? '' : 's'}`,
+              measurements && `${measurements} table value${measurements === 1 ? '' : 's'}`,
             ].filter(Boolean).join(' and ');
             const meta = STANCE_META[stance];
             return <td key={paper.paper_id} data-open={openRow === index && openPaper === paper.paper_id ? '' : undefined}>
@@ -140,6 +145,7 @@ function Matrix({ analysis, rows, columns, flagged, assemble, openTarget, onOpen
                 <span className="cell-mark" aria-hidden="true">{meta.mark}</span>
                 <span className="cell-word">{meta.label}</span>
                 {verified && <ShieldCheck size={12} className="cell-check" aria-hidden="true" />}
+                {(tables > 0 || measurements > 0) && <Table2 size={12} className="cell-check" aria-hidden="true" />}
                 {items.length > 1 && <span className="cell-count num" aria-hidden="true">{items.length}</span>}
               </button>
             </td>;
@@ -174,11 +180,18 @@ function Methods({ columns, onOpen }: { columns: Paper[]; onOpen: OpenEvidence }
 function Studies({ analysis, audits, onOpen }: { analysis: Analysis; audits: Record<string, AuditState>; onOpen: OpenEvidence }) {
   return <ul className="studies">{matrixColumns(analysis).map((paper) => {
     const kinds = (paper.findings ?? []).reduce<Record<string, number>>((acc, f) => ({ ...acc, [f.kind]: (acc[f.kind] ?? 0) + 1 }), {});
+    const evidence = paper.evidence ?? [];
+    const tables = analysis.mode === 'mock' ? 0 : evidence.filter(computedTable).length;
+    const measurements = analysis.mode === 'mock' ? 0 : evidence.filter(measuredTable).length;
+    const excerpts = evidence.length - tables - measurements;
     return <li key={paper.paper_id} className="study">
       <button type="button" className="study-main" onClick={(event) => onOpen({ kind: 'paper', paperId: paper.paper_id }, event.currentTarget)}>
         <strong>{paper.title}</strong>
         <span className="study-meta">{[paper.year, paper.sources.join(' + '), provenanceLabel(paper.provenance)].filter(Boolean).join(' · ')}</span>
-        <span className="study-counts">{Object.entries(kinds).map(([k, n]) => <span key={k} className="tag">{n} {k.replace('_', ' ').toLowerCase()}{n > 1 ? 's' : ''}</span>)}{!paper.findings?.length && <span className="tag">{paper.evidence?.length ?? 0} excerpts</span>}</span>
+        <span className="study-counts">{Object.entries(kinds).map(([k, n]) => <span key={k} className="tag">{n} {k.replace('_', ' ').toLowerCase()}{n > 1 ? 's' : ''}</span>)}
+          {!paper.findings?.length && (excerpts > 0 || (tables === 0 && measurements === 0)) && <span className="tag">{excerpts} excerpts</span>}
+          {tables > 0 && <span className="tag">{tables} table calculation{tables === 1 ? '' : 's'}</span>}
+          {measurements > 0 && <span className="tag">{measurements} table value{measurements === 1 ? '' : 's'}</span>}</span>
       </button>
       {paper.figures.length > 0 && <div className="thumbs">{paper.figures.slice(0, 4).map((figure) =>
         <FigureThumb key={figure.figure_id} paper={paper} figure={figure} audit={audits[figureKey(paper.paper_id, figure.figure_id)]} onOpen={(trigger) => onOpen({ kind: 'paper', paperId: paper.paper_id }, trigger)} />)}</div>}
@@ -214,19 +227,37 @@ function StageTimes({ stats }: { stats: Analysis['stats'] }) {
   return <p className="hint stage-times num">{parts.join(' · ')}</p>;
 }
 
-// What the server does during a live search, in order (not live progress: the server reports none).
-const SEARCH_STAGES = ['Expand into a supporting and a challenging query', 'Search arXiv, OpenAlex, NIH/PMC, CORE, Semantic Scholar', 'Read full text where it is open (PDF or PMC XML)', 'Extract setup, claims, limitations; match each quote to its source', 'Compare studies and rank risks to your experiment'];
+const LIMITED_SOURCES = new Set<SourceState>(['partial', 'unavailable', 'auth_required', 'rate_limited', 'deferred']);
+const DOI_QUERY = /^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)?10\.\d{4,9}\/\S+$/i;
 
 function SourceIcon({ state }: { state?: SourceState }) {
   if (!state) return <span className="src-dot idle" aria-hidden="true" />;
   if (state === 'ok' || state === 'cached') return <Check size={14} aria-hidden="true" className="src-ok" />;
   if (state === 'no_results') return <CircleSlash size={14} aria-hidden="true" className="src-mute" />;
   if (state === 'auth_required') return <KeyRound size={14} aria-hidden="true" className="src-warn" />;
-  if (state === 'rate_limited' || state === 'partial') return <TriangleAlert size={14} aria-hidden="true" className="src-warn" />;
+  if (LIMITED_SOURCES.has(state) && state !== 'unavailable') return <TriangleAlert size={14} aria-hidden="true" className="src-warn" />;
   return <X size={14} aria-hidden="true" className="src-bad" />;
 }
 
-/** The five indices and what each returned for this result (moved here from the question pane: it is result data). */
+function sourceQueryLabel(query: string, index: number, source: string) {
+  const value = query.trim();
+  if (DOI_QUERY.test(value)) return 'DOI lookup';
+  if (/^https?:\/\/\S+$/i.test(value)) return 'URL lookup';
+  const searchLabel = INSTITUTES.includes(source) ? ['Supporting', 'Challenging'][index] : undefined;
+  return searchLabel ?? `Query ${index + 1}`;
+}
+
+function SourceQuery({ item, index, source }: { item: SourceQueryReport; index: number; source: string }) {
+  const completed = item.state === 'ok' || item.state === 'no_results';
+  return <li title={item.query}>
+    <span className="src-q">{sourceQueryLabel(item.query, index, source)}</span>
+    <span className="num">{completed && <>{item.count}<span className="sr-only"> {item.count === 1 ? 'record' : 'records'}</span></>}</span>
+    <span className="src-attempt-state">{SOURCE_LABELS[item.state] ?? item.state}</span>
+    {item.detail && <span className="src-attempt-detail">{item.detail}</span>}
+  </li>;
+}
+
+/** Literature indexes and lookups used for this result. */
 function Sources({ analysis, origin }: { analysis: Analysis; origin?: Origin }) {
   const reports = analysis.source_reports ?? [];
   return <div className="block sources-block">
@@ -239,8 +270,8 @@ function Sources({ analysis, origin }: { analysis: Analysis; origin?: Origin }) 
         <span className="src-name">{name}</span>
         <span className="src-state">{report ? SOURCE_LABELS[report.state] ?? report.state : origin ? 'Not used' : 'Not searched yet'}</span>
         {report?.detail && <span className="src-detail">{report.detail}</span>}
-        {queries.length > 0 && <ul className="src-queries">{queries.map((item, i) =>
-          <li key={i} title={item.query}><span className="src-q">{i === 0 ? 'Supporting' : i === 1 ? 'Challenging' : `Query ${i + 1}`}</span><span className="num">{item.count}</span><span>{SOURCE_LABELS[item.state] ?? item.state}</span></li>)}</ul>}
+        {queries.length > 0 && <ul className="src-queries" aria-label="Search attempts">{queries.map((item, i) =>
+          <SourceQuery key={i} item={item} index={i} source={name} />)}</ul>}
       </li>;
     })}</ul>
   </div>;
@@ -250,8 +281,23 @@ function ViewHead() {
   return <div className="pane-head view-head"><h2 id="m-title" tabIndex={-1}>Evidence matrix</h2></div>;
 }
 
+function SearchCoverage({ analysis }: { analysis: Analysis }) {
+  const candidates = analysis.stats.paper_candidates;
+  const limitedText = analysis.papers.filter(({ provenance }) => provenance === 'abstract' || provenance === 'metadata').length;
+  const limitedSources = (analysis.source_reports ?? []).filter(({ state }) => LIMITED_SOURCES.has(state));
+  const limits = limitedSources.map(({ source, state }) => `${source} (${SOURCE_LABELS[state].toLowerCase()})`);
+
+  return <>
+    {(candidates != null || limitedText > 0) && <p className="hint search-coverage">
+      {candidates != null && <span>{candidates} candidate{candidates === 1 ? '' : 's'} found</span>}
+      {limitedText > 0 && <span>{limitedText} displayed {limitedText === 1 ? 'record has' : 'records have'} only an abstract or metadata</span>}
+    </p>}
+    {limits.length > 0 && <p className="note note-warn">Search coverage limited by {limits.join(', ')}.</p>}
+  </>;
+}
+
 export function CenterPanel({ analysis, origin, busy, audits, auditNote, onOpen, openTarget, onAsk, onCancel, onNext }: {
-  analysis?: Analysis; origin?: Origin; busy?: { kind: string; started: number }; audits: Record<string, AuditState>; auditNote?: string; onOpen: OpenEvidence;
+  analysis?: Analysis; origin?: Origin; busy?: { kind: string; started: number; progress?: JobProgress; cancelRequested?: boolean }; audits: Record<string, AuditState>; auditNote?: string; onOpen: OpenEvidence;
   openTarget?: DrawerTarget; onAsk: () => void; onCancel: () => void; onNext: () => void;
 }) {
   const [tab, setTab] = useState<Tab>('matrix');
@@ -262,22 +308,17 @@ export function CenterPanel({ analysis, origin, busy, audits, auditNote, onOpen,
   // Once per result (query_id), never on a tab, filter or figure-audit re-render.
   const assemble = useArrival(analysis?.query_id, 900);
 
-  // Loading, centred in this view: the word ring for a live search (minutes, with the server's steps in order and
-  // Cancel), and the plain loader for cached presets.
-  if (busy) return <section className="pane pane-center view view-evidence" id="matrix" aria-labelledby="m-title" aria-busy="true">
+  if (busy) return <section className="pane pane-center view view-evidence" id="matrix" aria-labelledby="m-title"
+    aria-busy="true" data-job-stage={busy.progress?.stage}>
     <ViewHead />
     <div className="empty-state wb-loading">
-      {busy.kind === 'live' ? <WordRing startedAt={busy.started} /> : <LoaderCircle size={28} className="spin" aria-hidden="true" />}
-      <h3>Reading the literature…</h3>
-      <p>Findings appear here when the search finishes.</p>
+      {busy.kind === 'live'
+        ? <WordRing startedAt={busy.progress ? undefined : busy.started} elapsedSeconds={busy.progress?.elapsedSeconds} />
+        : <LoaderCircle size={28} className="spin" aria-hidden="true" />}
+      <h3>{busy.progress ? jobProgressLabel(busy.progress) : busy.kind === 'live' ? 'Searching for evidence…' : 'Loading preset…'}</h3>
+      {busy.progress && <p>Reload this page to reconnect to the search.</p>}
       {busy.kind === 'live' && <>
-        {/* Cancel sits with the status, above the step list, so it is in the first screen at 1440 × 900 */}
-        <button type="button" className="btn btn-quiet" onClick={onCancel}>Cancel search</button>
-        <div className="stages" aria-live="polite">
-          <h4 className="label-s">What the server is doing</h4>
-          <ol>{SEARCH_STAGES.map((s) => <li key={s}>{s}</li>)}</ol>
-          <p className="hint">This is the order of the steps, not live progress. On a laptop model a search takes 1–4 minutes.</p>
-        </div>
+        <button type="button" className="btn btn-quiet" disabled={busy.cancelRequested} onClick={onCancel}>Cancel search</button>
       </>}
     </div>
   </section>;
@@ -294,23 +335,29 @@ export function CenterPanel({ analysis, origin, busy, audits, auditNote, onOpen,
 
   const all = analysis.synthesis_matrix.map((finding, index) => ({ finding, index }));
   const rows = all.filter(({ finding }) => filter === 'all' || (filter === 'plots' ? finding.evidence.some((e) => flagged.has(e.paper_id)) : finding.status === filter));
-  const verified = analysis.mode === 'mock' ? 0 : new Set(analysis.synthesis_matrix.flatMap((f) => f.evidence).filter(hasMatchedQuote).map((e) => `${e.paper_id}|${e.locator ?? e.page}|${e.quote}`)).size;
+  const sourceEvidence = analysis.mode === 'mock' ? [] : analysis.synthesis_matrix.flatMap((f) => f.evidence);
+  const verified = new Set(sourceEvidence.filter(hasMatchedQuote).map((e) => `${e.paper_id}|${e.locator ?? e.page}|${e.quote}`)).size;
+  const hasTableComputation = sourceEvidence.some(computedTable);
+  const hasTableMeasurement = sourceEvidence.some(measuredTable);
   const audited = Object.values(audits).filter((a) => 'result' in a).length;
   const pending = Object.values(audits).some((a) => 'pending' in a);
   const figures = analysis.mode === 'mock' ? 0 : analysis.papers.reduce((n, p) => n + p.figures.length, 0);
   const conflicts = analysis.synthesis_matrix.filter((f) => f.status === 'CONTRADICTION' || f.status === 'CONFOUNDED').length;
   const warnings = analysis.warnings ?? [];
+  const live = origin === 'live';
+  const analyzed = analysis.stats.papers_analyzed ?? (live ? undefined : analysis.papers.length);
   const coverageWarnings = warnings.filter((note) => note.startsWith('Requested study 10.'));
   const otherWarnings = warnings.filter((note) => !note.startsWith('Requested study 10.'));
 
   return <section className="pane pane-center view view-evidence" id="matrix" aria-labelledby="m-title">
     <ViewHead />
     <dl className="kpis" key={analysis.query_id} data-element="kpi-tick">
-      <div><dt>Studies</dt><dd className="num"><Kpi value={analysis.stats.papers_analyzed ?? analysis.papers.length} /></dd></div>
+      <div><dt>{live ? 'Studies analyzed' : 'Studies'}</dt><dd className="num">{analyzed == null ? <span aria-label="Unknown">—</span> : <Kpi value={analyzed} />}</dd></div>
       <div><dt>Source-matched quotes</dt><dd className="num"><Kpi value={verified} /></dd></div>
       <div><dt>Conflicts or confounds</dt><dd className="num"><Kpi value={conflicts} /></dd></div>
       <div><dt>Plot flags</dt><dd className="num"><Kpi value={flaggedFigures} /><small> / {figures} figs</small></dd></div>
     </dl>
+    {live && <SearchCoverage analysis={analysis} />}
     {warnings.some((w) => /Synthesis: (?:deterministic fallback|.*\(no source-backed comparison rows\))/i.test(w)) && <p className="note note-warn">The model returned no usable comparisons. Review the excerpts matched to their sources to compare the studies yourself.</p>}
     {coverageWarnings.map((warning) => <p key={warning} className="note note-warn">{warning}</p>)}
     {origin === 'mock' && <p className="note note-warn">Illustrative blueprint sample. These papers, quotes and counts are not real.</p>}
@@ -326,7 +373,12 @@ export function CenterPanel({ analysis, origin, busy, audits, auditNote, onOpen,
       {rows.length ? <Matrix analysis={analysis} rows={rows} columns={columns} flagged={flagged} assemble={assemble} openTarget={openTarget} onOpen={onOpen}
         onPeek={(r) => setPeek((p) => (p.id === analysis.query_id && p.r === r ? p : { id: analysis.query_id, r }))} />
         : <div className="empty-inline"><p>{filter === 'plots' ? (pending ? 'The browser is still classifying figures.' : 'No finding cites a study with a flagged plot.') : `No ${FILTERS.find((f) => f.id === filter)?.label.toLowerCase()} in this analysis.`}</p><button type="button" className="btn btn-quiet" onClick={() => setFilter('all')}>Show all findings</button></div>}
-      <p className="legend" aria-label="Legend" data-assemble={assemble ? '' : undefined}>{(['supports', 'refutes', 'limitation', 'context'] as const).map((s) => <span key={s} className={`st-${s}`}><span aria-hidden="true">{STANCE_META[s].mark}</span> {STANCE_META[s].label}</span>)}<span><ShieldCheck size={12} aria-hidden="true" /> quote matched in source</span></p>
+      <p className="legend" aria-label="Legend" data-assemble={assemble ? '' : undefined}>
+        {(['supports', 'refutes', 'limitation', 'context'] as const).map((s) => <span key={s} className={`st-${s}`}><span aria-hidden="true">{STANCE_META[s].mark}</span> {STANCE_META[s].label}</span>)}
+        <span><ShieldCheck size={12} aria-hidden="true" /> quote matched in source</span>
+        {hasTableComputation && <span><Table2 size={12} aria-hidden="true" /> Computed from table</span>}
+        {hasTableMeasurement && <span><Table2 size={12} aria-hidden="true" /> Value from table</span>}
+      </p>
       {rows.length > 0 && <Peek analysis={analysis} row={rows[peek.id === analysis.query_id ? Math.min(peek.r, rows.length - 1) : 0]} columns={columns} onOpen={onOpen} />}
     </>}
     {tab === 'methods' && <Methods columns={columns} onOpen={onOpen} />}

@@ -15,10 +15,11 @@ const ORIGIN: Record<Origin, { label: string; tone: string; Icon: typeof Databas
   mock: { label: 'Illustrative sample', tone: 'warn', Icon: Diamond },
 };
 
-export function ClaimBar({ claim, onChange }: { claim: Claim; onChange: () => void }) {
+export function ClaimBar({ claim, changeLabel = 'Change question', onChange }: { claim: Claim; changeLabel?: string; onChange: () => void }) {
   // A live search that analysed no study says so in the warning tone (candidates found is not analysis done).
   const origin = claim.pending ? undefined
     : claim.origin === 'live' && claim.analyzed === 0 ? { label: 'Live search · no studies analysed', tone: 'warn', Icon: Diamond }
+    : claim.origin === 'live' && claim.analyzed == null ? { label: 'Live search · study count unknown', tone: 'warn', Icon: Diamond }
     : claim.origin ? ORIGIN[claim.origin] : undefined;
   return <div className="claimbar" data-element="claim-bar">
     <div className="claimbar-in">
@@ -30,7 +31,7 @@ export function ClaimBar({ claim, onChange }: { claim: Claim; onChange: () => vo
         {claim.title && <strong>{claim.title}</strong>}
         <span className="claim-text">{claim.hypothesis}</span>
       </p>
-      <button type="button" className="wb-link claim-change" onClick={onChange}><PencilLine size={15} aria-hidden="true" />Change question</button>
+      <button type="button" className="wb-link claim-change" onClick={onChange}><PencilLine size={15} aria-hidden="true" />{changeLabel}</button>
     </div>
   </div>;
 }

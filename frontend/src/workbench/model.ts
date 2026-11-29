@@ -1,23 +1,83 @@
 // William's workbench types and pure helpers. Contract types come from Codex's contracts.ts.
 export * from '@/lib/contracts';
-import type { Analysis, Evidence, Finding, Paper, PaperSetup, PaperSource, Risk, StarterCode } from '@/lib/contracts';
+import type { Analysis, Evidence, Finding, Paper, PaperSetup, PaperSource, Risk, StarterCode, TableComputation, TableMeasurement } from '@/lib/contracts';
 import { compileStarter, safeUrl } from '@/lib/contracts';
+import publisherTables from '../../../shared/publisher-tables.json';
 
 export const PRODUCT_NAME = 'STEM2Connect AI Hackathon';
 
 export type Origin = 'preset' | 'live' | 'offline' | 'mock';
 export type Stance = 'supports' | 'refutes' | 'limitation' | 'context' | 'mixed' | 'other';
 
+const ARXIV_PIN = /^(?:[0-9]{2}(?:0[1-9]|1[0-2])\.[0-9]{4,5}|[a-z][a-z0-9-]*\/[0-9]{2}(?:0[1-9]|1[0-2])[0-9]{3})v[1-9][0-9]*$/;
+const ARXIV_TABLE_ANCHOR = /^#(?:(?:S{1,3}x?|A)[1-9][0-9]*\.){0,8}T([1-9][0-9]*)$/;
+
+function isCanonicalArxivPin(value: unknown): value is string {
+  return typeof value === 'string' && value.length <= 64 && value === value.trim() && ARXIV_PIN.test(value);
+}
+
+function isPmcTable(source: URL, locator: string | null | undefined): boolean {
+  return source.origin === 'https://pmc.ncbi.nlm.nih.gov' && /^\/articles\/PMC[1-9]\d+\/$/.test(source.pathname)
+    && /^#[A-Za-z][A-Za-z0-9._-]{0,120}$/.test(source.hash) && !source.search
+    && /\S › Table [1-9][0-9]*$/i.test(locator ?? '');
+}
+
 export function hasMatchedQuote(item: Evidence): boolean {
-  return item.verified === true && item.citation_summary == null && typeof item.quote === 'string' && Boolean(item.quote.trim());
+  return item.verified === true && item.table_computation == null && item.table_measurement == null && item.citation_summary == null
+    && typeof item.quote === 'string' && Boolean(item.quote.trim());
 }
 
 export function citedSummary(item: Evidence): { text: string; url: string } | undefined {
-  if (item.verified || item.quote !== '' || typeof item.citation_summary !== 'string' || !item.citation_summary.trim()) return;
+  if (item.verified || item.table_computation != null || item.table_measurement != null || item.quote !== ''
+    || typeof item.citation_summary !== 'string' || !item.citation_summary.trim()) return;
   const page = item.page;
   if (page == null || !Number.isInteger(page) || page < 1 || item.locator !== `PDF page ${page}`) return;
   const url = typeof item.url === 'string' && item.url.startsWith('https://') ? safeUrl(item.url) : undefined;
   if (url && new URL(url).hash === `#page=${page}`) return { text: item.citation_summary, url };
+}
+
+export function computedTable(item: Evidence): { computation: TableComputation; url: string } | undefined {
+  const computation = item.table_computation;
+  if (!computation || item.table_measurement != null || item.verified !== false || item.quote !== '' || item.citation_summary != null || item.page != null) return;
+  const { hits, measurements, row_header, row_value, column_header, denominator_header } = computation;
+  if (!Number.isSafeInteger(hits) || !Number.isSafeInteger(measurements) || hits < 0 || measurements < 1 || hits > measurements) return;
+  if ([item.locator, row_header, row_value, column_header, denominator_header].some((value) => typeof value !== 'string' || !value.trim())) return;
+  const url = typeof item.url === 'string' && item.url.startsWith('https://') ? safeUrl(item.url) : undefined;
+  if (url && isPmcTable(new URL(url), item.locator)) return { computation, url };
+}
+
+function validTableSpread(value: unknown): boolean {
+  return typeof value === 'string' && value === value.trim() && /^[0-9]{1,12}(?:\.[0-9]{1,12})?$/.test(value);
+}
+
+export function measuredTable(item: Evidence): { measurement: TableMeasurement; url: string } | undefined {
+  const measurement = item.table_measurement;
+  if (!measurement || item.table_computation != null || item.verified !== false || item.quote !== '' || item.citation_summary != null || item.page != null) return;
+  const { value, unit, metric_header, row_header, row_value, column_header, arxiv_version, publisher_table, ci95_half_width, standard_deviation } = measurement;
+  if ([item.locator, value, metric_header, row_header, row_value, column_header].some((field) => typeof field !== 'string' || !field.trim())) return;
+  if (value !== value.trim() || !/^[+\-−]?[0-9]{1,12}(?:\.[0-9]{1,12})?$/.test(value)) return;
+  if (publisher_table != null) {
+    if (typeof publisher_table !== 'string' || !Object.prototype.hasOwnProperty.call(publisherTables, publisher_table) || arxiv_version != null) return;
+    const table = publisherTables[publisher_table as keyof typeof publisherTables];
+    if (!table.units.includes(unit) || item.url !== table.url || item.locator !== table.label || item.paper_id !== `doi:${table.doi}`) return;
+    const hasStandardDeviation = 'standard_deviation' in table && table.standard_deviation;
+    if (hasStandardDeviation ? !validTableSpread(standard_deviation) || ci95_half_width != null : standard_deviation != null) return;
+    if (ci95_half_width != null && !validTableSpread(ci95_half_width)) return;
+    return { measurement, url: table.url };
+  }
+  if (unit !== '%' || ci95_half_width != null || standard_deviation != null) return;
+  const url = typeof item.url === 'string' ? safeUrl(item.url) : undefined;
+  if (!url) return;
+  const source = new URL(url);
+  if (arxiv_version != null) {
+    const anchor = ARXIV_TABLE_ANCHOR.exec(source.hash);
+    const label = item.locator ?? '';
+    const locator = /(?:^|\S › )Table ([1-9][0-9]*)$/i.exec(label);
+    if (isCanonicalArxivPin(arxiv_version) && source.hash.length <= 121 && anchor && locator?.[1] === anchor[1]
+      && label === label.trimEnd() && item.url === `https://arxiv.org/html/${arxiv_version}${source.hash}`) return { measurement, url };
+    return;
+  }
+  if (isPmcTable(source, item.locator)) return { measurement, url };
 }
 
 export const STANCE_META: Record<Stance, { mark: string; label: string }> = {
@@ -146,6 +206,9 @@ export function sameSourceDocument(left?: string, right?: string): boolean {
 }
 
 export function paperPageUrl(paper?: Paper): string | undefined {
+  if (paper?.arxiv_version != null) {
+    return isCanonicalArxivPin(paper.arxiv_version) ? `https://arxiv.org/abs/${paper.arxiv_version}` : undefined;
+  }
   const article = safeUrl(paper?.url);
   const pdf = safeUrl(paper?.pdf_url);
   if (article && !sameSourceDocument(article, pdf) && !/(?:\.pdf|\/pdf)\/?$/i.test(new URL(article).pathname)) return article;
@@ -154,6 +217,8 @@ export function paperPageUrl(paper?: Paper): string | undefined {
 }
 
 export function quoteSourceUrl(item: Evidence, paper?: Paper): string | undefined {
+  if (item.table_measurement != null) return measuredTable(item)?.url;
+  if (item.table_computation != null) return computedTable(item)?.url;
   return safeUrl(item.url) ?? safeUrl(item.source_url) ?? safeUrl(paper?.pdf_url) ?? safeUrl(paper?.url);
 }
 
@@ -161,7 +226,9 @@ export function quoteSourceUrl(item: Evidence, paper?: Paper): string | undefine
 export function provenanceLabel(value: unknown): string | null {
   if (value === 'pdf') return 'Full-text PDF';
   if (value === 'jats' || value === 'xml') return 'PMC full-text XML';
+  if (value === 'publisher_pdf') return 'Publisher full-text PDF';
   if (value === 'publisher_jats') return 'Publisher full-text XML';
+  if (value === 'arxiv_html') return 'Versioned arXiv full-text HTML';
   if (value === 'core_text') return 'CORE repository text';
   if (value === 'abstract') return 'Abstract only';
   if (value === 'metadata') return 'Metadata only';
@@ -174,6 +241,9 @@ const INDEX_HOSTS = new Map([
   ['Semantic Scholar', ['semanticscholar.org', 'www.semanticscholar.org']],
   ['NIH/PMC', ['pmc.ncbi.nlm.nih.gov']],
   ['arXiv', ['arxiv.org', 'www.arxiv.org']],
+  ['OpenAIRE', ['explore.openaire.eu', 'api.openaire.eu']],
+  ['Europe PMC', ['europepmc.org', 'www.europepmc.org', 'www.ebi.ac.uk']],
+  ['DataCite', ['commons.datacite.org', 'api.datacite.org']],
 ]);
 
 export function indexRecordUrl(source: PaperSource): string | undefined {

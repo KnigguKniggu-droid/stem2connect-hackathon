@@ -413,7 +413,10 @@ class ProviderTests(unittest.IsolatedAsyncioTestCase):
             requests.append(request.url.params["query"])
             return httpx.Response(429, headers={"Retry-After": "15"})
 
-        with patch.object(fetcher, "semantic_pacer", fetcher._Pacer(0)):
+        with (
+            patch.object(fetcher, "semantic_pacer", fetcher._Pacer(0)),
+            patch.dict(fetcher._PROVIDER_GATES, {"Semantic Scholar": fetcher._ProviderGate(single_request=True)}),
+        ):
             async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as client:
                 matches, report = await fetcher._search_provider(
                     client, "Semantic Scholar", fetcher._semantic_scholar, ["baseline", "pitfalls"], 2,
@@ -425,8 +428,8 @@ class ProviderTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("0/2 queries completed", report["detail"])
         self.assertIn("Remaining queries skipped after HTTP 429", report["detail"])
         self.assertEqual(report["queries"], [
-            {"query": "baseline", "state": "rate_limited", "count": 0},
-            {"query": "pitfalls", "state": "rate_limited", "count": 0},
+            {"query": "baseline", "state": "rate_limited", "count": 0, "detail": "HTTP 429 from provider"},
+            {"query": "pitfalls", "state": "deferred", "count": 0, "detail": "Remaining queries skipped after HTTP 429"},
         ])
 
     async def test_dataset_failure_returns_labeled_catalog_link(self):

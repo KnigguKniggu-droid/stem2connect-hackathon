@@ -1,10 +1,8 @@
+import { INSTITUTES } from '@/lib/contracts';
 import { RiseHeading } from '../type/RiseHeading';
 import './sections.css';
 
-// "Where the evidence comes from": the five indices the live search queries (backend/fetcher.py, in its order) and the
-// four dataset catalogs the dataset browser queries (backend/datasets.py CATALOGS, with that file's one-line notes),
-// then the quote check (pipeline.cite_quote; AttributionDialog wording) and the plot classifier (public/tm-model).
-const INDICES = ['OpenAlex', 'NIH/PMC', 'CORE', 'Semantic Scholar', 'arXiv'];
+// Literature providers, dataset catalogs, and how the Workbench checks evidence.
 const CATALOGS = [
   { name: 'Kaggle', note: 'Public user-published datasets. Check the license and contents of each dataset.' },
   { name: 'Data.gov', note: 'Public catalog metadata from participating US government bodies.' },
@@ -18,10 +16,10 @@ export function Sources() {
       <RiseHeading id="st-sources-h">Where the evidence comes from</RiseHeading>
       <div className="st-src-grid">
         <div className="st-src-group st-src-group--idx">
-          <h3 className="st-src-cap">Five indices, searched for studies</h3>
+          <h3 className="st-src-cap">Literature indexes searched for studies</h3>
           <p className="st-src-note">Your claim becomes a <span className="st-stance st-stance--up" aria-hidden="true">▲</span> supporting
             and a <span className="st-stance st-stance--down" aria-hidden="true">▼</span> challenging query.</p>
-          <ol className="st-src-list">{INDICES.map((name) => <li key={name} className="st-src-name">{name}</li>)}</ol>
+          <ol className="st-src-list">{INSTITUTES.map((name) => <li key={name} className="st-src-name">{name}</li>)}</ol>
         </div>
         <div className="st-src-group st-src-group--cat">
           <h3 className="st-src-cap">Four dataset catalogs, from Devpost Resources</h3>

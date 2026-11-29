@@ -14,6 +14,7 @@
 // The old point-field hero is ./Hero.tsx (kept; swap the import in Story.tsx to restore it).
 import Link from 'next/link';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { INSTITUTES } from '@/lib/contracts';
 import { NAMES, NARROW_MQ, holdSpan, runVh, type LayoutId } from './fly-plan';
 import { LAYOUTS, TOP_STATIONS } from './fly-world';
 import type { Fly } from './fly-engine';
@@ -61,8 +62,8 @@ const COPY: ReactNode[] = [
     <h2 id="fly-h-1">Weeks of setup can fail on a caveat that’s already in print.</h2>
   </>,
   <>
-    <h2 id="fly-h-2">Ask one claim. It searches five open indices for support and for challenge.</h2>
-    <p className="fly-line">arXiv · OpenAlex · NIH/PMC · CORE · Semantic Scholar</p>
+    <h2 id="fly-h-2">Search {INSTITUTES.length} literature indexes for evidence about one claim.</h2>
+    <p className="fly-line">{INSTITUTES.map((name) => name.replace(/ /g, '\u00a0')).join('\u00a0· ')}</p>
   </>,
   <>
     <h2 id="fly-h-3">The studies line up, and the disagreement shows, quote by quote.</h2>

@@ -66,7 +66,7 @@ export function Tour() {
 
   return <section className="st-tour st-section" data-element="ui-morph" aria-labelledby="st-tour-h">
     <div className="st-wrap"><h2 id="st-tour-h">How it works</h2>
-      {/* the faces show cached data after a search picture: say so (STORY.md facts list: never live-run rows) */}
+      {/* the faces show cached data after a search picture: say so (never live-run rows) */}
       <p className="st-tour-note">Every value shown is from the cached Reading long context preset.</p></div>
     <div ref={host} className="um st-tour-um" data-mode="scroll" aria-label={TOUR_LABEL}
       style={{ '--um-n': TOUR_COUNT, '--um-per': PER } as CSSProperties}>

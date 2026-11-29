@@ -18,7 +18,7 @@
 //             reduced-motion strip and the screenshots show it
 //
 // Port (round 3, "add life"): inside each face the action happens as a pure function of τ, so scrolling back plays it
-// backwards: the camera goes from the workbench into its Live search form, the mode switches to Hypothesis, the five
+// backwards: the camera goes from the workbench into its Live search form, the mode switches to Hypothesis, the
 // indices arrive in reading order, the matrix fills cell by cell, the quote's drawer slides in and its rule draws
 // before "Quote found in source" shows, the risks arrive in rank order and a switch flips, the new line is written into
 // the starter under its blue rule, and the sha256 line arrives after Download .py is pressed. Entrances use the
@@ -108,7 +108,7 @@ export const LIB = {
     say: (c) => `the claim form, ${c.modes[c.mode]} chosen, with ${c.submit}`,
   },
 
-  // 2. the wait: the button's own "Searching…" and the server's stage line; its five indices arrive in reading order
+  // 2. the wait: the button's own "Searching…" and the server's stage line; the indices arrive in reading order
   //    (no counts, no ticks: nothing here claims a result)
   search: {
     dur: 1.7, acts: [1.6], trigger: 'complete', rest: 1.55,

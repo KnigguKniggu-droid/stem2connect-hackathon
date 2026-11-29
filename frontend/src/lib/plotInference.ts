@@ -1,5 +1,5 @@
 import type { LayersModel, Tensor4D } from '@tensorflow/tfjs';
-import { PLOT_FLAG_THRESHOLD, type PlotAudit } from '@/lib/contracts';
+import { PLOT_CLEAN_CLASS, PLOT_FLAG_THRESHOLD, type PlotAudit } from '@/lib/contracts';
 
 type Metadata = {
   labels: string[];
@@ -8,12 +8,11 @@ type Metadata = {
   preprocessing?: string;
 };
 
-const CLEAN_CLASS = 'Clean Monotonic Convergence';
 const PLOT_CLASSES = [
   'Diverging / Unstable Curve',
   'High-Variance / Noisy Error Bars',
   'Saturating / Diminishing Returns',
-  CLEAN_CLASS,
+  PLOT_CLEAN_CLASS,
 ];
 
 type Layout = { width: number; height: number; pad: boolean };
@@ -117,6 +116,6 @@ export async function inferPlot(input: PlotPixels): Promise<PlotAudit> {
   return {
     predicted_class,
     confidence: scores[chosen],
-    is_anomalous: predicted_class !== CLEAN_CLASS && scores[chosen] >= PLOT_FLAG_THRESHOLD,
+    is_anomalous: predicted_class !== PLOT_CLEAN_CLASS && scores[chosen] >= PLOT_FLAG_THRESHOLD,
   };
 }

@@ -1,4 +1,4 @@
-/* William's research workbench. Tokens: design/DESIGN.md + design/STORY.md (library binding: ruled paper, ink blue, ochre rule; no highlighter).
+/* William's research workbench. Tokens (library binding: ruled paper, ink blue, ochre rule; no highlighter).
    :root is shared with the story page; everything the workbench changes is scoped under .wb. */
 :root {
   color-scheme: light;
@@ -277,6 +277,7 @@ textarea:focus-visible, select:focus-visible, input:focus-visible { border-color
 .kpis dt { font-size: var(--t-label); color: var(--mute); }
 .kpis dd { margin-top: 2px; font-size: 2rem; font-weight: 560; line-height: 1.15; letter-spacing: -.02em; white-space: nowrap; }
 .kpis dd small { font-size: var(--t-label); color: var(--mute); font-weight: 450; letter-spacing: 0; }
+.search-coverage { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: 12px; }
 .warnings { margin-top: 14px; font-size: var(--t-label); color: var(--mute); }
 .warnings summary { cursor: pointer; width: fit-content; border-radius: 4px; min-height: 28px; display: flex; align-items: center; }
 .warnings summary:hover { color: var(--ink); }
@@ -374,12 +375,10 @@ button.method-cell:hover { background: var(--accent-soft); }
 .empty-state h3 { color: var(--ink); font-size: var(--t-display); font-weight: 620; letter-spacing: -.018em; line-height: 1.2; }
 .empty-state p { max-width: 46ch; font-size: var(--t-prose); line-height: 1.5; color: var(--ink-2); }
 .empty-state .btn { margin-top: 10px; }
-.wb-loading .stages { justify-self: stretch; margin-top: 18px; padding: 16px 18px; text-align: left; border: 1px solid var(--rule-soft); border-radius: var(--r-panel); background: var(--panel); }
-.wb-loading .stages ol { list-style: decimal; padding-left: 20px; margin-top: 8px; display: grid; gap: 4px; font-size: var(--t-body); color: var(--ink-2); }
 .audit-line { display: flex; gap: 8px; align-items: flex-start; color: var(--mute); font-size: var(--t-label); line-height: 1.45; }
 .audit-line svg { flex: none; margin-top: 2px; }
 
-/* Sources: the five indices and what each returned for this result (Evidence footer) */
+/* Search sources and outcomes for this result (Evidence footer) */
 .sources { display: grid; }
 .sources > li { display: grid; grid-template-columns: 16px 1fr auto; gap: 2px 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--rule-soft); }
 .sources > li:first-child { border-top: 0; }
@@ -387,11 +386,14 @@ button.method-cell:hover { background: var(--accent-soft); }
 .src-state { color: var(--mute); font-size: var(--t-label); text-align: right; }
 .src-detail { grid-column: 2 / -1; color: var(--mute); font-size: var(--t-label); }
 .src-queries { grid-column: 2 / -1; display: grid; gap: 1px; font-size: var(--t-label); color: var(--mute); }
-.src-queries li { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; }
+.src-queries li { display: grid; grid-template-columns: 1fr auto auto; gap: 1px 8px; }
 .src-q { color: var(--ink-2); }
+.src-attempt-state { text-align: right; }
+.src-attempt-detail { grid-column: 1 / -1; }
 .indexed { display: grid; gap: 2px; font-size: var(--t-label); color: var(--mute); overflow-wrap: anywhere; }
 .indexed strong { color: var(--ink-2); font-weight: 560; }
 .indexed a { display: inline-flex; align-items: center; gap: 2px; }
+.indexed-origin { display: block; }
 .src-ok { color: var(--support); } .src-warn { color: var(--limit); } .src-bad { color: var(--refute); } .src-mute { color: var(--mute); }
 .src-dot { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #9aa6b4; justify-self: center; }
 
@@ -442,8 +444,10 @@ button.method-cell:hover { background: var(--accent-soft); }
 .stance { display: inline-flex; gap: 6px; align-items: center; font-size: var(--t-label); font-weight: 600; }
 .stance span { display: inline-grid; place-items: center; width: 16px; height: 16px; border: 1.5px solid currentColor; border-radius: 3px; font-size: 9px; line-height: 1; }
 .verified { display: inline-flex; gap: 4px; align-items: center; font-size: var(--t-label); font-weight: 600; color: var(--accent); }
-.unverified, .cited-summary-label { display: inline-flex; gap: 4px; align-items: center; font-size: var(--t-label); color: var(--mute); }
+.unverified, .cited-summary-label, .computed-table-label { display: inline-flex; gap: 4px; align-items: center; font-size: var(--t-label); color: var(--mute); }
 .quote blockquote, .quote .cited-summary-copy { font-size: var(--t-prose); line-height: 1.6; color: var(--ink); max-width: 68ch; }
+.computed-table-copy { display: grid; gap: 4px; overflow-wrap: anywhere; }
+.computed-table-copy p:first-child { font-size: var(--t-prose); line-height: 1.6; color: var(--ink); }
 .quote blockquote.q-verified { border-left: 3px solid var(--accent); padding-left: 14px; }
 .quote blockquote:not(.q-verified) { border-left: 3px dashed var(--rule); padding-left: 14px; color: var(--ink-2); }
 .quote-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding-left: 17px; }

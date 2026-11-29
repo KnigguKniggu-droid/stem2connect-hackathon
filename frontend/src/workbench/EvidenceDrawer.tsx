@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { ArrowUpRight, CircleAlert, FileText, ShieldCheck, X } from 'lucide-react';
+import { ArrowUpRight, CircleAlert, FileText, ShieldCheck, Table2, X } from 'lucide-react';
 import {
-  citedSummary, hasMatchedQuote, SETUP_FIELDS, stanceOf, STANCE_META, statusMeta,
+  citedSummary, computedTable, hasMatchedQuote, measuredTable, SETUP_FIELDS, stanceOf, STANCE_META, statusMeta,
   type Analysis, type DrawerTarget, type Evidence, type Origin, type Paper,
   provenanceLabel, indexRecordUrl, paperPageUrl, quoteSourceUrl, sameSourceDocument,
 } from './model';
@@ -17,22 +17,47 @@ import { PHONE_LAYOUT } from './views';
 function Quote({ item, paper, mock, focus }: { item: Evidence; paper?: Paper; mock: boolean; focus?: boolean }) {
   const verified = !mock && hasMatchedQuote(item);
   const summary = mock ? undefined : citedSummary(item);
+  const table = mock ? undefined : computedTable(item);
+  const computation = table?.computation;
+  const measured = mock ? undefined : measuredTable(item);
+  const measurement = measured?.measurement;
   const stance = stanceOf(item.stance);
   const locator = item.locator || (item.page != null ? `PDF page ${item.page}` : 'Location not given');
-  const url = mock ? undefined : summary?.url ?? quoteSourceUrl(item, paper);
+  const url = mock ? undefined : table?.url ?? measured?.url ?? summary?.url ?? quoteSourceUrl(item, paper);
   const article = mock ? undefined : paperPageUrl(paper);
   const alternate = article && !sameSourceDocument(url, article) ? `\nPaper page ${article}` : '';
-  const text = summary?.text ?? `"${item.quote}"`;
+  const counts = computation && `${computation.hits} / ${computation.measurements}`;
+  const cells = computation && `${computation.row_header} = ${computation.row_value} · ${computation.column_header} · Denominator column ${computation.denominator_header}`;
+  const value = measurement?.publisher_table ? measurement.value.replace(/^-/, '−') : measurement?.value;
+  const unit = measurement && (measurement.unit === '%' || measurement.unit === '°' ? measurement.unit : ` ${measurement.unit}`);
+  const reading = measurement && `${value}${unit}`;
+  const condition = measurement && `${measurement.row_header} = ${measurement.row_value} · ${measurement.column_header}`;
+  const uncertainty = measurement?.standard_deviation != null
+    ? `Standard deviation ${measurement.standard_deviation}${unit}`
+    : measurement?.ci95_half_width != null ? `95% confidence interval half-width ±${measurement.ci95_half_width}${unit}` : '';
+  const text = computation ? `Computed from table · ${counts} hits / measurements · ${cells}`
+    : measurement ? `Value from table · ${measurement.metric_header} ${reading} · ${condition}${uncertainty ? ` · ${uncertainty}` : ''}`
+    : summary?.text ?? `"${item.quote}"`;
   const citation = `${text} (${paper?.title ?? item.paper_id}${paper?.year ? `, ${paper.year}` : ''}, ${locator})${url ? ` ${url}` : ''}${alternate}`;
   return <div className={`quote ${focus ? 'quote-focus' : ''}`}>
     <div className="quote-tags">
       <span className={`stance st-${stance}`}><span aria-hidden="true">{STANCE_META[stance].mark}</span>{STANCE_META[stance].label}</span>
       {verified ? <span className="verified"><ShieldCheck size={13} aria-hidden="true" />Quote found in source</span>
+        : table ? <span className="computed-table-label"><Table2 size={13} aria-hidden="true" />Computed from table</span>
+        : measured ? <span className="computed-table-label"><Table2 size={13} aria-hidden="true" />Value from table</span>
         : summary ? <span className="cited-summary-label"><FileText size={13} aria-hidden="true" />Cited summary</span>
         : <span className="unverified"><CircleAlert size={13} aria-hidden="true" />{mock ? 'Sample text' : 'Not matched to source'}</span>}
     </div>
-    {summary
-      ? <p className="cited-summary-copy">{summary.text}</p>
+    {computation ? <div className="computed-table-copy">
+      <p><strong className="num">{counts}</strong> hits / measurements</p>
+      <p className="hint">{cells}</p>
+    </div>
+      : measurement ? <div className="computed-table-copy">
+        <p><strong className="num">{reading}</strong> {measurement.metric_header}</p>
+        <p className="hint">{condition}</p>
+        {uncertainty && <p className="hint">{uncertainty}</p>}
+      </div>
+      : summary ? <p className="cited-summary-copy">{summary.text}</p>
       : <blockquote className={verified ? 'q-verified' : undefined}>{item.quote || 'No excerpt supplied.'}</blockquote>}
     <div className="quote-foot">
       {url ? <a className="locator" href={url} target="_blank" rel="noreferrer">{locator}<ArrowUpRight size={13} aria-hidden="true" /></a> : <span className="locator">{locator}</span>}
@@ -54,7 +79,12 @@ function PaperBlock({ paper, items, mock, audits, focusField, focusPaper }: { pa
     {indexed.length > 0 && <ul className="indexed">{indexed.map((src, i) => {
       const link = indexRecordUrl(src);
       const facts = [src.venue, src.citation_count != null ? `${src.citation_count} citations` : null, src.license, (src.institutions ?? []).slice(0, 2).join(', ') || null].filter(Boolean);
-      return <li key={`${src.source}-${i}`}><strong>{link ? <a href={link} target="_blank" rel="noreferrer">{src.source}<ArrowUpRight size={11} aria-hidden="true" /></a> : src.source}</strong>{facts.length > 0 && <span> · {facts.join(' · ')}</span>}</li>;
+      const repositories = [...new Set((src.repositories ?? []).map(({ name }) => name.trim()).filter(Boolean))];
+      return <li key={`${src.source}-${i}`}>
+        <strong>{link ? <a href={link} target="_blank" rel="noreferrer">{src.source}<ArrowUpRight size={11} aria-hidden="true" /></a> : src.source}</strong>
+        {facts.length > 0 && <span> · {facts.join(' · ')}</span>}
+        {repositories.length > 0 && <span className="indexed-origin">Upstream {repositories.length === 1 ? 'source' : 'sources'} · {repositories.join(', ')}</span>}
+      </li>;
     })}</ul>}
     {items.map((e, i) => <Quote key={`${e.locator}-${i}`} item={e} paper={paper} mock={mock} />)}
     {setup.length > 0 && <dl className="setup">{setup.map((f) => {

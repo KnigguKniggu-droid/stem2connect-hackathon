@@ -1,0 +1,25 @@
+.draft-review {
+  margin-block: 26px;
+  padding: 20px;
+  border: 1px solid var(--rule-soft);
+  border-radius: 10px;
+  background: var(--panel);
+}
+.draft-review h3 { font-size: var(--t-prose); font-weight: 650; scroll-margin-block-start: calc(var(--top-h) + 16px); }
+.draft-review .hint { margin-block: 4px 8px; }
+.draft-claims { margin-block: 14px; padding-inline-start: 1.4rem; list-style: decimal; }
+.draft-claim { border-block-start: 1px solid var(--rule-soft); padding: 12px 0; }
+.draft-claim:first-child { border-block-start: 0; }
+.draft-selection { display: flex; align-items: flex-start; gap: 9px; }
+.draft-selection input { flex: none; inline-size: 1.1rem; block-size: 1.1rem; padding: 0; margin: .2em 0 0; accent-color: var(--ink); }
+.draft-claim-text { min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.draft-claim-state { padding-inline-start: 22px; }
+.draft-claim-state .draft-warning { color: var(--limit); }
+.draft-review-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.draft-review-actions .btn { min-height: 44px; }
+.draft-review-actions .btn[aria-disabled="true"] { opacity: .5; cursor: default; }
+
+@media (max-width: 700px) {
+  .draft-review { padding: 14px; }
+  .draft-review-actions .btn { width: 100%; }
+}

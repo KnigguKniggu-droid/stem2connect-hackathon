@@ -5,7 +5,7 @@
   "packageName": "@teachablemachine/image",
   "timeStamp": "2026-11-27T00:59:08.529Z",
   "userMetadata": {},
-  "modelName": "tm-my-image-model",
+  "modelName": "stem2connect-plot-transfer-candidate-20261128-publisher-unsupported-v1",
   "labels": [
     "Diverging / Unstable Curve",
     "High-Variance / Noisy Error Bars",
@@ -15,9 +15,15 @@
   "imageSize": 224,
   "trainingLabelOrder": [
     "Diverging / Unstable Curve",
-    "Class 2",
-    "Class 3",
-    "Class 4"
+    "High-Variance / Noisy Error Bars",
+    "Saturating / Diminishing Returns",
+    "Clean Monotonic Convergence"
   ],
-  "trainingSource": "Google Teachable Machine browser export, 28 synthetic images per class"
+  "trainingSource": "Offline CPU transfer learning from the shipped Google Teachable Machine export",
+  "veritaslab": {
+    "fit": "crop",
+    "preprocessing": "teachable-machine",
+    "origin": "local offline retrain",
+    "framework": "PyTorch dense head with the original Teachable Machine TensorFlow.js topology"
+  }
 }

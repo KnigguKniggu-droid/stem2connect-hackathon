@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import Mock
 
-from backend.named_percentage import citation_identity, verify_named_percentage
+from backend.named_percentage import citation_identity, named_percentage_request, verify_named_percentage
 from backend.pipeline import cite_quote, normalize
 
 
@@ -52,6 +52,108 @@ class NamedPercentageTests(unittest.TestCase):
                     citation_identity(proof.evidence),
                     (self.doi, self.exact, 1, "PDF page 1", "https://example.org/study.pdf#page=1"),
                 )
+
+    def test_reworded_detection_claim_keeps_the_exact_request_and_source(self):
+        doi = "10.3390/s24092736"
+        subject = ("probability of detecting 0.1 mm concrete cracks using median "
+                   "absolute deviation at k = 2.5")
+        canonical = f"In study {doi}, was the {subject} below 95 percent?"
+        natural = ("For 0.1 mm concrete cracks, median absolute deviation at k = 2.5 "
+                   f"gave a detection probability below 95 percent in study {doi}.")
+        expected = named_percentage_request(canonical, normalize=normalize)
+        abstract = "The method detected cracks as narrow as 0.1 mm with a probability of 94%."
+        wrong_metric = "At k = 2.5, the mean error for 0.1 mm cracks was 93%."
+        wrong_setting = (
+            "By using a k value of 2.0, the probability of detecting cracks that have a width of 0.1 mm is 94%."
+        )
+        result = "By using a k value of 2.5, the probability of detecting cracks that have a width of 0.1 mm is 97%."
+        document = self.document(
+            f"Abstract: {abstract}", wrong_metric, wrong_setting, result,
+            doi=doi, title="Concrete crack detection with median absolute deviation",
+        )
+        for wording in (
+            natural,
+            f"Hypothesis: {natural}",
+            f"Draft abstract: {natural}",
+            f"We hypothesize that the {subject} was below 95 percent in study {doi}.",
+            f"In study {doi}, did the {subject} fall below 95 percent?",
+            f"Was the {subject} below 95 percent in study {doi}?",
+            f"Did the {subject} fall below 95 percent in study {doi}?",
+            f"The {subject} was below 95 percent in study {doi}.",
+            f"In study {doi}, we hypothesize that median absolute deviation at k = 2.5 "
+            "gave a detection probability below 95% for 0.1 mm concrete cracks.",
+        ):
+            with self.subTest(wording=wording):
+                self.assertEqual(named_percentage_request(wording, normalize=normalize), expected)
+                proof = self.verify(document, wording)
+                self.assertIsNotNone(proof)
+                self.assertEqual((proof.stance, proof.evidence.quote, proof.evidence.page), ("REFUTES", result, 4))
+                self.assertIn("exactly 97%", proof.summary)
+
+    def test_reworded_claim_does_not_equate_metric_method_or_condition(self):
+        sentence = (
+            "For 0.1 mm concrete cracks, median absolute deviation at k = 2.5 "
+            f"gave a detection probability below 95 percent in study {self.doi}."
+        )
+        report = (
+            "By using a k value of 2.5, the probability of detecting cracks that have a width of 0.1 mm is 97%."
+        )
+        document = self.document(report, title="Concrete crack detection with median absolute deviation")
+        for before, after in (
+            ("detection probability", "classification accuracy"),
+            ("median absolute deviation", "deep learning"),
+            ("0.1 mm", "0.2 mm"),
+            ("k = 2.5", "k = 2.9"),
+        ):
+            with self.subTest(before=before, after=after):
+                wording = sentence.replace(before, after)
+                self.assertIsNotNone(named_percentage_request(wording, normalize=normalize))
+                self.assertIsNone(self.verify(document, wording))
+
+    def test_equivalent_lengths_keep_the_original_verified_source(self):
+        document = self.document(self.exact)
+        original = self.question()
+        proof = self.verify(document, original)
+        self.assertIsNotNone(proof)
+        for width in ("0.01 cm", "100 μm", "0.0001 m"):
+            with self.subTest(width=width):
+                self.assertEqual(self.verify(document, original.replace("0.1 mm", width)), proof)
+        for width in ("0.1 cm", "0.1 s", "0.010000000000000000000000000000001 cm"):
+            with self.subTest(width=width):
+                self.assertIsNone(self.verify(document, original.replace("0.1 mm", width)))
+
+    def test_reworded_claim_rejects_compound_or_non_asserted_wording(self):
+        sentence = (
+            "For 0.1 mm concrete cracks, median absolute deviation at k = 2.5 "
+            f"gave a detection probability below 95 percent in study {self.doi}."
+        )
+        for wording in (
+            f"Crack detection was studied. {sentence}",
+            f"{sentence} The method also generalizes to every crack width.",
+            sentence.replace("gave", "did not give"),
+            sentence.replace("gave", "caused"),
+            sentence.replace("gave", "may have given"),
+            sentence.replace("gave", "proved"),
+            sentence.replace("below", "not below"),
+            sentence.replace("95 percent", "95 percent and above 70 percent"),
+            sentence.replace("0.1 mm", "0.1 mm or 0.2 mm"),
+            sentence.replace("k = 2.5", "k = 2.5 or k = 3.5"),
+            sentence.replace(self.doi, f"{self.doi} and 10.9876/second"),
+            sentence.replace("median absolute deviation", "model from a separate study 10.9876/second"),
+            f"Did the probability of detecting 0.1 mm concrete cracks at k = 2.5 fall above 95% in study {self.doi}?",
+            f"Did the probability of detecting 0.1 mm concrete cracks at k = 2.5 fall less than 95% "
+            f"in study {self.doi}?",
+            f"The paper concludes that the probability of detecting 0.1 mm concrete cracks at k = 2.5 was below 95% "
+            f"in study {self.doi}.",
+            f"The effect on detection probability for 0.1 mm concrete cracks at k = 2.5 was below 95% "
+            f"in study {self.doi}.",
+            f"In study {self.doi}, we hypothesize that median absolute deviation at k = 2.5 "
+            "gave a detection probability below 95% for 0.1 mm concrete cracks. "
+            f"In study {self.doi}, we also hypothesize that the mean width estimation error "
+            "for 0.1 mm cracks at k = 2.5 was below 50%.",
+        ):
+            with self.subTest(wording=wording):
+                self.assertIsNone(named_percentage_request(wording, normalize=normalize))
 
     def test_source_bounds_only_decide_contained_or_disjoint_intervals(self):
         for bound, threshold, stance in (

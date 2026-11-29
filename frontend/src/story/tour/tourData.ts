@@ -1,13 +1,13 @@
 // The tour's content, derived from the cached long-context preset with the workbench's own helpers, so every value
 // on the story page is the value the workbench shows for /workbench?preset=long-context. UI labels are the
-// workbench's own strings (QuestionPanel, CenterPanel, EvidenceDrawer, PlanPanel); captions follow design/STORY.md.
+// workbench's own strings (QuestionPanel, CenterPanel, EvidenceDrawer, PlanPanel); captions follow the project facts.
 import longContext from '../../../../backend/presets/long-context.json';
 // The workbench at 1440 × 900 on /workbench?preset=long-context (Chrome, 1.5×), the frame the hero hands over to:
 // step 1 opens on it, then the camera goes into its Live search form. Re-shoot after the workbench layout changes.
 import bench from './bench-long-context.webp';
 import {
   cellEvidence, combineStances, compileWithMarks, matrixColumns, rankRisks, sha256, shortTitle, stanceOf,
-  STANCE_META, statusMeta, provenanceLabel, type Analysis,
+  INSTITUTES, STANCE_META, statusMeta, provenanceLabel, type Analysis,
 } from '@/workbench/model';
 
 const A = longContext as unknown as Analysis;
@@ -24,11 +24,11 @@ export type TourState = { type: string; copy: string; name: string; get: string;
 
 // the workbench pane each step happens in (the panes' own headings), so the rail reads as a map of the page
 const Q = 'Your research question', E = 'Evidence matrix', P = 'Experiment plan';
-/** The seven steps: the pane, a short name for the rail, what you do (ink), what you get (grey). Copy is from the facts
- *  list in design/STORY.md (inputs, the five indices, the quote check, controls); the faces use the workbench's labels. */
+/** The seven steps: the pane, a short name for the rail, what you do (ink), what you get (grey). Copy is from the
+ *  project facts (inputs, literature indexes, the quote check, controls); the faces use the workbench's labels. */
 export const STEPS = [
   { pane: Q, name: 'Claim', do: 'State a question, a hypothesis or a draft abstract.', get: 'This preset tests a hypothesis about tasks at 128K tokens.' },
-  { pane: Q, name: 'Search', do: 'Search for evidence.', get: 'It asks five indices for support and for challenge.' },
+  { pane: Q, name: 'Search', do: 'Search for evidence.', get: 'It searches literature indexes for evidence that supports or challenges the claim.' },
   { pane: E, name: 'Matrix', do: 'Read the findings against the studies.', get: 'Each cell says whether a study supports, refutes, limits or gives context.' },
   { pane: E, name: 'Quote', do: 'Open a cell.', get: 'Its quote is text-matched against the source at its locator: a PDF page or a PMC section.' },
   { pane: P, name: 'Risks', do: 'Switch on a ranked risk.', get: 'That turns on its synthetic control.' },
@@ -101,7 +101,7 @@ export async function tourStates(): Promise<TourState[]> {
     },
     {
       type: 'search', ...step(1),
-      label: 'Searching…', lead: 'Search', sources: ['arXiv', 'OpenAlex', 'NIH/PMC', 'CORE', 'Semantic Scholar'],
+      label: 'Searching…', lead: 'Search', sources: INSTITUTES,
     },
     {
       type: 'matrix', ...step(2),
@@ -139,6 +139,6 @@ export const TOUR_COUNT = STEPS.length;
 /** Readable steps rendered on the server; shown until the morph engine starts (and if it never does). */
 export const TOUR_STEPS = STEPS;
 export const TOUR_LABEL = 'The workbench for the Reading long context preset, then one shape that becomes it step by step: the claim '
-  + 'form with Hypothesis chosen, the search across five indices, the findings-by-studies matrix filling in, a quote found '
+  + 'form with Hypothesis chosen, the search across literature indexes, the findings-by-studies matrix filling in, a quote found '
   + 'in its source, the ranked risks with one more control switched on, the patched Python starter, and Download .py with '
   + 'its sha256 line.';

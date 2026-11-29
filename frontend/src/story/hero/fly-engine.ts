@@ -8,6 +8,7 @@
 // FOV widens ≤ 4° with speed and is exact at rest (speed-cues); one autonomous motion (the ring's turn) with a Pause
 // control, which also stops 12 s after the last input; the loop sleeps when nothing moves or the hero is off screen;
 // the GL context exists only while the hero is within a viewport of the screen (the presets helix has its own).
+// When scrolling settles between visible headings, the current chapter fades in at reading size.
 import * as THREE from 'three';
 import { Rail, type RailLocated, type RailState } from './vendor/rail.js';
 import { fovForSpeed } from './vendor/speed-cues.js';
@@ -26,6 +27,7 @@ const TUNE = {
   fov: { gain: 22, cap: 4, lambda: 6, lambdaBack: 12 },
   jump: 0.2,           // a scroll jump this big (of the run) in one frame lands at once (Home, a chapter button)
   snapAfter: 250,      // ms without a drawn frame (off screen, a hidden tab): land where the scroll is
+  labelQuiet: 170,     // ms without a new scroll target before showing a parked heading
 };
 
 const raw = (hex: string) => new THREE.Color().setHex(parseInt(hex.slice(1), 16), THREE.LinearSRGBColorSpace);
@@ -125,21 +127,44 @@ export async function createFly(o: FlyOpts) {
   const chipSlots = o.chips.map((c) => L.cards.indexOf(c.study));
   const chipAnchors = o.chips.map(() => new THREE.Object3D());
   o.chips.forEach((c, j) => { if (chipSlots[j] >= 0) removers.push(layer.add(c.el, chipAnchors[j])); else c.el.style.display = 'none'; });
-  const labelState = o.labels.map(() => ({ o: -1 }));
+  const labelState = o.labels.map(() => ({ opacity: -1, projected: 0 }));
+  const labelOffset = new THREE.Vector3();
+  let authoredHalfFrame = 0;
+  let restingLabel = -1, restingFade: Animation | undefined;
   const chipState = o.chips.map(() => ({ o: -1 }));
 
+  function placeLabel(k: number, position: THREE.Vector3, rotation: THREE.Quaternion, halfFrame: number, depth: number) {
+    const a = labelAnchors[k];
+    // Centred copy at its NDC height, or copy hung one gap below the header.
+    const ndc = TOP_STATIONS.includes(k) ? 1 - (2 * (headerPx(W) + L.gap)) / H : L.labelY[k];
+    labelOffset.set(0, ndc * halfFrame, -depth).applyQuaternion(rotation);
+    a.position.copy(position).add(labelOffset);
+    a.quaternion.copy(rotation);
+  }
+
+  function placeAuthoredLabel(k: number) {
+    const { pos, q } = world.poses[k];
+    placeLabel(k, pos, q, authoredHalfFrame, L.D);
+  }
+
   function placeLabels() {
-    const tanV = Math.tan((world.fovBase * Math.PI) / 360);
-    world.poses.forEach((ps, k) => {
-      const a = labelAnchors[k];
-      // centred copy at its NDC height; top-hung copy with its top edge `gap` px under the header bar
-      const ndc = TOP_STATIONS.includes(k) ? 1 - (2 * (headerPx(W) + L.gap)) / H : L.labelY[k];
-      a.position.copy(ps.pos).add(new THREE.Vector3(0, ndc * L.D * tanV, -L.D).applyQuaternion(ps.q));
-      a.quaternion.copy(ps.q);
-      a.updateMatrixWorld(true);
-    });
-    // 1:1 at the station: px per world unit = perspective px ÷ the copy's distance
-    layer.setPpu((H / 2) / tanV / L.D);
+    authoredHalfFrame = L.D * Math.tan((world.fovBase * Math.PI) / 360);
+    labelAnchors.forEach((_, k) => placeAuthoredLabel(k));
+    // At the station, the copy renders at 1:1.
+    layer.setPpu(H / (2 * authoredHalfFrame));
+  }
+
+  function setRestingLabel(k: number) {
+    if (k === restingLabel) return;
+    restingFade?.cancel();
+    restingFade = undefined;
+    if (restingLabel >= 0) delete o.labels[restingLabel].dataset.resting;
+    restingLabel = k;
+    if (k >= 0) {
+      const el = o.labels[k];
+      el.dataset.resting = '';
+      if (!rm.matches) restingFade = el.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });
+    }
   }
 
   // ---- GL: made when the hero is within a viewport of the screen, dropped when it is farther ----
@@ -216,6 +241,7 @@ export async function createFly(o: FlyOpts) {
   const rm = matchMedia('(prefers-reduced-motion: reduce)');
   let raf = 0, last = 0, lastDrawn = 0, lastTarget = -1, snap = true, paused = false, frozen: number | null = null, onscreen = true, dead = false;
   let turnAuto = 0, idle = 0, lastSig = '', s = 0, started = false;
+  let headingQuietAt = 0, gapWake = 0;
   const pose: CardPose = { p: new THREE.Vector3(), q: new THREE.Quaternion(), s: 1, bend: 0, alpha: 1, fade: 0 };
   const m4 = new THREE.Matrix4(), sc = new THREE.Vector3(), order = Array.from({ length: N }, (_, i) => i);
   const poses = Array.from({ length: N }, () => ({ p: new THREE.Vector3(), q: new THREE.Quaternion(), s: 1, bend: 0, alpha: 1, fade: 0, d: 0 }));
@@ -226,8 +252,17 @@ export async function createFly(o: FlyOpts) {
     return len > 0 ? Math.min(1, Math.max(0, -r.top / len)) : 0;
   };
 
+  function cancelGapWake() {
+    if (gapWake) window.clearTimeout(gapWake);
+    gapWake = 0;
+  }
+
   function drawFrame(dt: number) {
     const target = progress(), now = performance.now();
+    if (lastTarget >= 0 && lastTarget !== target) {
+      headingQuietAt = now + TUNE.labelQuiet;
+      cancelGapWake();
+    }
     if (now - lastDrawn > TUNE.snapAfter) snap = true;
     if (lastTarget >= 0 && Math.abs(target - lastTarget) > TUNE.jump) snap = true;
     lastDrawn = now; lastTarget = target;
@@ -269,20 +304,41 @@ export async function createFly(o: FlyOpts) {
       gl.renderer.render(gl.scene, camera);
     }
     camera.updateMatrixWorld();   // the depth gate below reads this frame's view matrix
+    const moving = st ? Math.abs(st.target - st.p) > 1e-4 || Math.abs(camera.fov - world.fovBase) > 1e-3 : false;
+    // Measure the authored projection even if the last frame recovered its heading.
+    if (restingLabel >= 0) placeAuthoredLabel(restingLabel);
     // labels: full at their station, gone by 0.4 of a travel; never shown far from 1:1 (no growth from small, no
     // balloon through the lens)
     labelAnchors.forEach((a, k) => {
       const dk = Math.abs(s - k), depth = layer.depth(a), scale = depth > 0 ? L.D / depth : 0;
       let op = 1 - smoothstep(0.05, 0.4, dk);
       op *= smoothstep(0.78, 0.92, scale) * (1 - smoothstep(1.18, 1.45, scale));
-      op = Math.round(op * 100) / 100;
-      if (op !== labelState[k].o) {
-        labelState[k].o = op;
+      labelState[k].projected = Math.round(op * 100) / 100;
+    });
+    // Only scroll, rail position, and camera motion control the handoff. Hover leaves it in place.
+    const inGap = st?.phase === 'travel' && labelState.every(({ projected }) => projected <= 0.1);
+    const settlingGap = inGap && (st?.turnDegPerS ?? 0) > 0.01;
+    const settledInGap = inGap && !moving && !settlingGap;
+    const quietRemaining = headingQuietAt - now;
+    const resting = settledInGap && quietRemaining <= 0 ? Math.round(s) : -1;
+    if (settledInGap && onscreen && quietRemaining > 0) {
+      // Check the quiet interval once without keeping the WebGL loop awake.
+      if (!gapWake) gapWake = window.setTimeout(() => { gapWake = 0; wake(); }, Math.ceil(quietRemaining));
+    } else cancelGapWake();
+    if (resting >= 0) {
+      const halfFrame = H / (2 * layer.ppu);
+      placeLabel(resting, camera.position, camera.quaternion, halfFrame, camera.projectionMatrix.elements[5] * halfFrame);
+    }
+    labelState.forEach((state, k) => {
+      const op = resting >= 0 ? Number(k === resting) : state.projected;
+      if (op !== state.opacity) {
+        state.opacity = op;
         const el = o.labels[k];
         el.style.opacity = String(op);
         el.style.pointerEvents = op > 0.6 ? 'auto' : 'none';
       }
     });
+    setRestingLabel(resting);
     // chips: under their card, at the line-up
     o.chips.forEach((c, j) => {
       const i = chipSlots[j]; if (i < 0) return;
@@ -295,8 +351,7 @@ export async function createFly(o: FlyOpts) {
     });
     layer.update();
     o.onFrame?.(s, target);
-    const moving = st ? Math.abs(st.target - st.p) > 1e-4 || Math.abs(camera.fov - world.fovBase) > 1e-3 : false;
-    return moving || autoK > 1e-3;
+    return moving || settlingGap || autoK > 1e-3;
   }
 
   function loop(now: number) {
@@ -324,6 +379,7 @@ export async function createFly(o: FlyOpts) {
   const ioScreen = typeof IntersectionObserver === 'function' ? new IntersectionObserver((es) => {
     onscreen = es.some((e) => e.isIntersecting);
     if (onscreen) { snap = true; wake(); }
+    else cancelGapWake();
   }) : null;
   ioScreen?.observe(o.host);
   const near = () => {
@@ -354,6 +410,8 @@ export async function createFly(o: FlyOpts) {
     wake,
     destroy() {
       dead = true; cancelAnimationFrame(raf); ac.abort(); ro?.disconnect(); ioScreen?.disconnect(); ioNear?.disconnect();
+      cancelGapWake();
+      setRestingLabel(-1);
       dropGL(); removers.forEach((r) => r()); layer.dispose();
       o.labels.forEach((el) => { el.style.opacity = ''; el.style.pointerEvents = ''; });
       o.chips.forEach((c) => { c.el.style.opacity = ''; c.el.style.display = ''; });

@@ -132,7 +132,7 @@ class NamedRmseCacheTests(unittest.TestCase):
                     item = Evidence.model_validate(citation(
                         "RF reported RMSE = 5.72 MPa on the testing dataset.", "CONTEXT", provenance,
                     ))
-                    measurement = ScopedRmseMeasurement(item, Decimal("5.72"), item) if has_measurement else None
+                    measurement = ScopedRmseMeasurement(item, Decimal("5.72"), "MPa", item) if has_measurement else None
                     request = named_rmse_request(HYPOTHESIS)
                     saved.papers = [qualify_rmse_paper(paper, HYPOTHESIS, request, measurement)]
                     rows, risks, _, method = synthesize_rmse(HYPOTHESIS, saved.papers, request)
@@ -152,7 +152,7 @@ class NamedRmseCacheTests(unittest.TestCase):
             with self.subTest(finding_present=finding_present):
                 saved = analysis([SOURCE_NOTE])
                 item = Evidence.model_validate(citation("RF reported RMSE = 5.72 MPa on the testing dataset.", "CONTEXT"))
-                measurement = ScopedRmseMeasurement(item, Decimal("5.72"), item)
+                measurement = ScopedRmseMeasurement(item, Decimal("5.72"), "MPa", item)
                 request = named_rmse_request(HYPOTHESIS)
                 paper = qualify_rmse_paper(saved.papers[0], HYPOTHESIS, request, measurement)
                 rows, risks, _, method = synthesize_rmse(HYPOTHESIS, [paper], request)

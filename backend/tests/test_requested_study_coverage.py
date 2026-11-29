@@ -4,8 +4,8 @@ import unittest
 from unittest.mock import AsyncMock, patch
 
 from backend.model_client import ModelUnavailable
-from backend.pipeline import _extract, analyze, synthesize
-from backend.schemas import Evidence, Paper
+from backend.pipeline import _extract, _queries, analyze, synthesize
+from backend.schemas import AnalysisStats, Evidence, Paper
 
 
 DOI = "10.1234/example.2026"
@@ -35,6 +35,24 @@ def model_reply(index):
 
 
 class RequestedStudyCoverageTests(unittest.IsolatedAsyncioTestCase):
+    async def test_keyword_fallback_preserves_dois_and_decimals_in_the_first_sentence(self):
+        soil_query = (
+            "In DOI 10.3390/s26113291, was the reported field RMSE for the "
+            "soil-specific laboratory calibration (SSCL) below 0.045 m³/m³ for"
+        )
+        cases = (
+            (soil_query + " Ukraine profile 1 at a depth of 10 cm?", soil_query),
+            (HYPOTHESIS, HYPOTHESIS.rstrip("?")),
+            ("Was field RMSE below 0.045 m³/m³? Compare the next result.", "Was field RMSE below 0.045 m³/m³"),
+            ("Did the signal stay within one millimeter. Compare a second study.", "Did the signal stay within one millimeter"),
+        )
+        with patch("backend.pipeline.json_response", AsyncMock(side_effect=ModelUnavailable("test"))):
+            for question, expected in cases:
+                with self.subTest(question=question):
+                    queries, source = await _queries(question, "Earth and environmental science")
+                    self.assertEqual(queries, [expected, expected[:156] + " limitations ablation"])
+                    self.assertEqual(source, "keyword expansion")
+
     async def test_other_study_does_not_establish_named_result(self):
         target = paper("named", DOI, "pdf")
         nearby = paper("related", RELATED_DOI, "pdf")
@@ -133,6 +151,32 @@ class RequestedStudyCoverageTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(bool(coverage), should_warn)
                 if should_warn:
                     self.assertIn(f"{DOI} · {provenance} only", coverage[0])
+
+    async def test_candidate_count_preserves_review_cap_and_evidence_count(self):
+        target = paper("named", DOI, "pdf")
+        metadata = paper("related", RELATED_DOI, "metadata").model_copy(update={"evidence": []})
+        candidates = [{"doi": DOI}, {"doi": RELATED_DOI}, {"doi": "10.1234/third"}]
+        with (
+            patch.dict("os.environ", {"LIVE_PAPER_LIMIT": "2"}),
+            patch("backend.pipeline._queries", AsyncMock(return_value=(["one", "two"], "test"))),
+            patch("backend.pipeline.search_papers", AsyncMock(return_value=(candidates, []))),
+            patch("backend.pipeline.load_paper", AsyncMock(return_value={})),
+            patch("backend.pipeline._extract", AsyncMock(side_effect=[(target, "test"), (metadata, "test")])),
+            patch("backend.pipeline.synthesize", AsyncMock(return_value=([], [], {}, "test"))),
+        ):
+            analysis = await analyze(HYPOTHESIS, "Physics")
+        self.assertEqual(len(analysis.papers), 2)
+        self.assertEqual(analysis.stats.papers_analyzed, 1)
+        self.assertEqual(analysis.stats.paper_candidates, 3)
+        self.assertEqual(AnalysisStats.model_validate(analysis.stats.model_dump()), analysis.stats)
+
+    def test_legacy_absent_counts_stay_unknown_while_explicit_zero_survives(self):
+        legacy = AnalysisStats.model_validate({}).model_dump()
+        self.assertNotIn("papers_analyzed", legacy)
+        self.assertNotIn("paper_candidates", legacy)
+        explicit = AnalysisStats(papers_analyzed=0, paper_candidates=0).model_dump()
+        self.assertEqual(explicit["papers_analyzed"], 0)
+        self.assertEqual(explicit["paper_candidates"], 0)
 
     async def test_selected_monthly_rmse_uses_source_scoped_finding_text(self):
         measured = "The survey model had an RMSE of 32 mm in October."

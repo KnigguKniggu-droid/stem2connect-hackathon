@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 // /studies: the twelve studies behind the three cached presets. One deck in seven formations (I4-V2), then the plain
-// list. Copy from design/STORY.md's facts list: the preset labels, "cached, 4 papers each", the stance marks.
+// list. Copy follows the project facts: the preset labels, "cached, 4 papers each", the stance marks.
 const PRESETS = PRESET_ORDER.map((id) => STUDIES.find((s) => s.preset === id)?.presetTitle).filter(Boolean) as string[];
 const per = PRESET_ORDER.map((id) => STUDIES.filter((s) => s.preset === id).length);
 const EACH = per.every((n) => n === per[0]) ? per[0] : 0;
